@@ -1,0 +1,947 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Mandat Cockpit</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;600;700&family=Roboto+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: helle Navigationsleiste links + Arbeitsfläche. Farben nach PAWLIK-CI (Navy, Aqua, Orange), Schrift Roboto. */
+:root{
+  --bg:#F7FCFC; --surface:#FFFFFF; --surface-2:#E8F5F7; --ink:#0C2946; --muted:#4A6378; --line:#D1EAEE; --line-strong:#9CC6CF;
+  --accent:#233060; --accent-ink:#FFFFFF; --accent-soft:#D1EAEE; --gold:#EE7711; --gold-soft:#FDE8D4;
+  --good:#1F7A57; --good-soft:#D6F3EA; --warn:#B8620C; --warn-soft:#FCEBD9; --bad:#B3303A; --bad-soft:#F8DDE0;
+  --rail:#E8F5F7; --rail-ink:#0C2946; --rail-muted:#4A6378; --rail-hover:rgba(12,41,70,.06); --rail-on:#FFFFFF;
+  --shadow:0 10px 40px rgba(12,41,70,.18); --backdrop:rgba(12,41,70,.45);
+  --f-body:"Roboto","Helvetica Neue",Arial,sans-serif; --f-mono:"Roboto Mono",ui-monospace,"SFMono-Regular",Menlo,monospace;
+  color-scheme:light;
+}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){
+  --bg:#081A2D; --surface:#0F2440; --surface-2:#15304F; --ink:#E8F5F7; --muted:#9DB8C6; --line:#1E3A5A; --line-strong:#3E5F80;
+  --accent:#B1DDE4; --accent-ink:#0C2946; --accent-soft:#1A3D5C; --gold:#F28A33; --gold-soft:#3D2A18;
+  --good:#5CC79A; --good-soft:#123A2E; --warn:#F0A250; --warn-soft:#3A2714; --bad:#EE7C84; --bad-soft:#3D1C24;
+  --rail:#06142A; --rail-ink:#D1EAEE; --rail-muted:#8AA6B8; --rail-hover:rgba(255,255,255,.06); --rail-on:#15304F;
+  --shadow:0 10px 40px rgba(0,0,0,.5); --backdrop:rgba(0,0,0,.6); color-scheme:dark }}
+:root[data-theme="dark"]{
+  --bg:#081A2D; --surface:#0F2440; --surface-2:#15304F; --ink:#E8F5F7; --muted:#9DB8C6; --line:#1E3A5A; --line-strong:#3E5F80;
+  --accent:#B1DDE4; --accent-ink:#0C2946; --accent-soft:#1A3D5C; --gold:#F28A33; --gold-soft:#3D2A18;
+  --good:#5CC79A; --good-soft:#123A2E; --warn:#F0A250; --warn-soft:#3A2714; --bad:#EE7C84; --bad-soft:#3D1C24;
+  --rail:#06142A; --rail-ink:#D1EAEE; --rail-muted:#8AA6B8; --rail-hover:rgba(255,255,255,.06); --rail-on:#15304F;
+  --shadow:0 10px 40px rgba(0,0,0,.5); --backdrop:rgba(0,0,0,.6); color-scheme:dark }
+
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:14px;line-height:1.5}
+h1,h2,h3{margin:0;font-weight:600;text-wrap:balance;letter-spacing:-.01em}
+h1{font-size:28px} h2{font-size:18px} h3{font-size:15px}
+p{margin:0}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+a{color:var(--accent)}
+.num{font-family:var(--f-mono);font-variant-numeric:tabular-nums}
+.muted{color:var(--muted)}
+.small{font-size:12px}
+.eyebrow{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:600}
+
+.app{display:grid;grid-template-columns:236px 1fr;min-height:100%}
+.rail{background:var(--rail);color:var(--rail-ink);border-right:1px solid var(--line);padding:22px 14px;position:sticky;top:0;height:100vh;display:flex;flex-direction:column;gap:20px;overflow-y:auto}
+.brand{padding:0 8px;display:flex;flex-direction:column;gap:2px}
+.wordmark{font-size:17px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--accent)}
+.brand span{font-size:11px;color:var(--rail-muted);letter-spacing:.04em}
+.nav{display:flex;flex-direction:column;gap:2px}
+.nav-group{font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--rail-muted);padding:12px 10px 4px}
+.nav a{display:flex;align-items:center;gap:10px;padding:8px 12px;border-radius:30px;color:var(--rail-ink);text-decoration:none;font-weight:500}
+.nav a:hover{background:var(--rail-hover)}
+.nav a.on{background:var(--rail-on);font-weight:600;box-shadow:0 1px 2px rgba(12,41,70,.08)}
+.nav a .tag{margin-left:auto;font-family:var(--f-mono);font-size:11px;color:var(--rail-muted)}
+.nav a.on .tag{color:var(--gold)}
+.nav svg{width:16px;height:16px;flex:none;stroke:currentColor;fill:none;stroke-width:1.7}
+.rail-foot{margin-top:auto;font-size:11px;color:var(--rail-muted);padding:0 8px;line-height:1.45}
+
+.main{min-width:0;padding-block:24px 64px;padding-left:max(28px, env(safe-area-inset-left, 0px));padding-right:max(28px, env(safe-area-inset-right, 0px))}
+.topbar{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:flex-end;justify-content:space-between;margin-bottom:22px}
+.topbar .sub{color:var(--muted);margin-top:4px;max-width:78ch}
+.top-actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.view{display:flex;flex-direction:column;gap:20px}
+.grid{display:grid;gap:16px}
+.g2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.g3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.g4{grid-template-columns:repeat(4,minmax(0,1fr))}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:15px;padding:18px;min-width:0}
+.panel-h{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:14px;flex-wrap:wrap}
+.panel-h > div{min-width:0}
+.method{display:inline-flex;align-items:center;font-size:11px;font-weight:600;color:var(--ink);background:var(--accent-soft);padding:3px 10px;border-radius:99px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+
+.btn{display:inline-flex;align-items:center;gap:6px;border:1px solid transparent;border-radius:30px;padding:7px 16px;font-weight:500;font-size:13px;text-decoration:none;white-space:nowrap;line-height:1.3}
+.btn.primary{background:var(--accent);color:var(--accent-ink)}
+.btn.primary:hover{filter:brightness(1.12)}
+.btn.orange{background:var(--gold);color:#fff}
+.btn.ghost{background:var(--surface);border-color:var(--line-strong);color:var(--ink)}
+.btn.ghost:hover{border-color:var(--accent)}
+.btn.danger{background:var(--surface);border-color:var(--bad);color:var(--bad)}
+.btn.sm{padding:4px 12px;font-size:12px}
+.btn svg{width:14px;height:14px;flex:none;stroke:currentColor;fill:none;stroke-width:2}
+.btn[disabled]{opacity:.5;cursor:default}
+.icon-btn{width:28px;height:28px;border-radius:50%;border:0;background:transparent;color:var(--muted);display:inline-grid;place-items:center;padding:0;flex:none}
+.icon-btn:hover{background:var(--surface-2);color:var(--ink)}
+.icon-btn.del:hover{color:var(--bad);background:var(--bad-soft)}
+.icon-btn svg{width:15px;height:15px;stroke:currentColor;fill:none;stroke-width:1.8}
+.acts{display:inline-flex;gap:0;align-items:center;flex:none}
+
+.pill{display:inline-flex;align-items:center;gap:5px;font-size:11.5px;font-weight:600;padding:2px 8px;border-radius:99px;white-space:nowrap}
+.pill::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor}
+.p-good{color:var(--good);background:var(--good-soft)} .p-warn{color:var(--warn);background:var(--warn-soft)}
+.p-bad{color:var(--bad);background:var(--bad-soft)} .p-neutral{color:var(--muted);background:var(--surface-2)}
+.chip{font-size:11.5px;border:1px solid var(--line);background:var(--surface);color:var(--accent);padding:2px 10px;border-radius:30px;text-decoration:none;white-space:nowrap}
+a.chip:hover{border-color:var(--accent)}
+
+.stat{display:flex;flex-direction:column;gap:4px}
+.stat .v{font-size:28px;font-weight:600;font-variant-numeric:tabular-nums;line-height:1.1}
+.stat .v small{font-size:14px;font-weight:500;color:var(--muted)}
+.stat .d{font-size:12.5px;color:var(--muted)}
+.bar{height:8px;background:var(--surface-2);border-radius:99px;position:relative}
+.bar > i{display:block;height:100%;border-radius:99px;background:var(--accent)}
+.bar .soll{position:absolute;top:-4px;bottom:-4px;width:2px;background:var(--ink);opacity:.55;border-radius:2px}
+.seg{display:inline-flex;background:var(--surface-2);border-radius:30px;padding:3px;gap:2px;flex-wrap:wrap}
+.seg button{border:0;background:transparent;padding:5px 12px;border-radius:30px;font-size:12.5px;font-weight:500;color:var(--muted)}
+.seg button.on{background:var(--surface);color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.08)}
+table{border-collapse:collapse;width:100%}
+th{font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);font-weight:600;text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+tr:last-child td{border-bottom:0}
+.tbl{overflow-x:auto}
+.r{text-align:right}
+.nowrap{white-space:nowrap}
+
+.empty{border:1.5px dashed var(--line-strong);border-radius:15px;padding:26px;display:flex;flex-direction:column;gap:10px;align-items:flex-start;background:var(--surface)}
+.empty p{color:var(--muted);max-width:70ch}
+.hint{font-size:12.5px;color:var(--muted);background:var(--surface-2);border-radius:10px;padding:10px 12px}
+.offline{background:var(--bad-soft);color:var(--bad);border-radius:12px;padding:14px 16px;margin-bottom:18px}
+.offline code{font-family:var(--f-mono)}
+
+/* Einrichtung */
+.steps{display:flex;flex-direction:column}
+.step{display:grid;grid-template-columns:36px 1fr auto;gap:14px;align-items:start;padding:14px 0;border-top:1px solid var(--line)}
+.step:first-child{border-top:0;padding-top:0}
+.step-no{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-weight:600;font-family:var(--f-mono);background:var(--surface-2);color:var(--muted)}
+.step.done .step-no{background:var(--accent);color:var(--accent-ink)}
+.step h3{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.step p{color:var(--muted);font-size:13px;margin-top:3px;max-width:68ch}
+
+/* OKR */
+.okr{display:grid;grid-template-columns:64px 1fr;gap:16px;align-items:start}
+.okr-ring{position:relative;width:64px;height:64px}
+.okr-ring b{position:absolute;inset:0;display:grid;place-items:center;font-family:var(--f-mono);font-size:13px;font-weight:500}
+.kr{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(110px,1fr) 90px 72px auto;gap:12px;align-items:center;padding:9px 0;border-top:1px dashed var(--line)}
+.kr .k-t{font-size:13.5px}
+.kr .k-v{font-size:12px;color:var(--muted)}
+.conf{display:flex;gap:2px}
+.conf i{width:5px;height:14px;border-radius:2px;background:var(--surface-2)}
+.conf i.f{background:var(--gold)}
+
+/* KPI */
+.kpi{display:flex;flex-direction:column;gap:8px;border-left:3px solid var(--line-strong)}
+.kpi.s-good{border-left-color:var(--good)} .kpi.s-warn{border-left-color:var(--warn)} .kpi.s-bad{border-left-color:var(--bad)}
+.kpi .top{display:flex;justify-content:space-between;gap:8px;align-items:flex-start}
+.kpi .name{font-weight:600;font-size:13px}
+.kpi .val{font-weight:600;font-size:24px;font-variant-numeric:tabular-nums}
+.kpi .val small{font-size:13px;color:var(--muted);font-weight:500}
+.kpi .foot{display:flex;justify-content:space-between;align-items:center;font-size:12px;color:var(--muted);gap:8px;flex-wrap:wrap}
+.spark{width:100%;height:36px;display:block}
+.spark-empty{height:36px;display:grid;place-items:center;font-size:11.5px;color:var(--muted);background:var(--surface-2);border-radius:8px}
+details.vals summary{font-size:12px;color:var(--accent);cursor:pointer}
+details.vals ul{list-style:none;margin:6px 0 0;padding:0;max-height:160px;overflow:auto}
+details.vals li{display:flex;justify-content:space-between;align-items:center;font-size:12px;border-top:1px solid var(--line);padding:2px 0}
+
+/* GTD */
+.capture{display:flex;gap:8px}
+.capture input{flex:1;min-width:0;border:1px solid var(--line-strong);background:var(--surface);border-radius:30px;padding:9px 16px}
+.gtd-cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.35fr);gap:16px}
+.inbox-item{display:flex;flex-direction:column;gap:8px;padding:11px 0;border-top:1px solid var(--line)}
+.inbox-item:first-child{border-top:0}
+.clarify{display:flex;flex-wrap:wrap;gap:6px}
+.clarify button{font-size:11.5px;border:1px solid var(--line);background:var(--surface);padding:3px 10px;border-radius:30px}
+.clarify button:hover{border-color:var(--accent)}
+.action{display:grid;grid-template-columns:22px 1fr auto auto;gap:10px;align-items:start;padding:8px 0;border-top:1px solid var(--line)}
+.ctx-block + .ctx-block{margin-top:12px}
+.ctx-h{font-family:var(--f-mono);font-size:12px;color:var(--accent);font-weight:500;margin-bottom:2px}
+.check{width:18px;height:18px;border:1.5px solid var(--line-strong);border-radius:5px;background:var(--surface);display:grid;place-items:center;padding:0;margin-top:2px}
+.check.on{background:var(--accent);border-color:var(--accent)}
+.check.on::after{content:"";width:5px;height:9px;border:solid var(--accent-ink);border-width:0 2px 2px 0;transform:rotate(45deg) translate(-1px,-1px)}
+.done .a-t{text-decoration:line-through;color:var(--muted)}
+.a-meta{font-size:11.5px;color:var(--muted);display:flex;flex-wrap:wrap;gap:4px 10px;margin-top:2px}
+.energy{font-family:var(--f-mono);font-size:11px;color:var(--muted);white-space:nowrap;text-align:right}
+.lists{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.mini-li{display:flex;justify-content:space-between;gap:8px;align-items:flex-start;padding:8px 0;border-top:1px solid var(--line);font-size:13px}
+.mini-li:first-of-type{border-top:0}
+.review{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px 18px}
+.review .ri{display:flex;gap:8px;align-items:flex-start;justify-content:space-between}
+.review label{display:flex;gap:8px;align-items:flex-start;padding:5px 0;font-size:13px;cursor:pointer}
+.review input{accent-color:var(--accent);margin-top:3px}
+
+/* BCG */
+.bcg-wrap{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:16px}
+.bcg > svg{width:100%;height:auto;display:block}
+.bcg > svg text{fill:var(--muted);font-family:var(--f-body)}
+.quad-label{font-weight:600;font-size:13px;fill:var(--ink)!important;opacity:.5}
+.bubble{cursor:pointer}
+.bubble circle{stroke-width:1.5}
+.bubble:hover circle,.bubble.sel circle{stroke-width:3}
+.bubble text{fill:var(--ink)!important;font-size:11.5px;font-weight:500}
+.q-star{--q:var(--accent)} .q-cow{--q:var(--good)} .q-qm{--q:var(--gold)} .q-dog{--q:var(--bad)}
+.qtag{font-size:11px;font-weight:600;padding:2px 8px;border-radius:30px;color:var(--q);background:color-mix(in srgb,var(--q) 14%,transparent);white-space:nowrap}
+.legend{display:flex;flex-wrap:wrap;gap:12px;font-size:12px;color:var(--muted)}
+.legend span{display:flex;align-items:center;gap:6px}
+.legend i{width:10px;height:10px;border-radius:50%;background:var(--q)}
+tr.sel td{background:var(--surface-2)}
+tr[data-bub],tr[data-node]{cursor:pointer}
+
+/* Issue Tree */
+.tree-scroll{overflow-x:auto;padding:6px 2px 10px}
+.tree{display:inline-flex;min-width:100%}
+.branch{display:flex;align-items:center}
+.children{display:flex;flex-direction:column;justify-content:center;margin-left:40px;position:relative}
+.children::before{content:"";position:absolute;left:-40px;top:50%;width:20px;border-top:1.5px solid var(--line-strong)}
+.children > .branch{position:relative;padding:5px 0}
+.children > .branch::before{content:"";position:absolute;left:-20px;top:50%;width:20px;border-top:1.5px solid var(--line-strong)}
+.children > .branch::after{content:"";position:absolute;left:-20px;top:0;bottom:0;border-left:1.5px solid var(--line-strong)}
+.children > .branch:first-child::after{top:50%}
+.children > .branch:last-child::after{bottom:50%}
+.children > .branch:only-child::after{display:none}
+.node{width:220px;flex:none;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:9px 11px;text-align:left;display:flex;flex-direction:column;gap:5px}
+.node:hover{border-color:var(--accent)}
+.node.sel{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+.node.root{background:var(--accent);color:var(--accent-ink);border-color:var(--accent);width:240px}
+.node.root .n-meta{color:var(--accent-ink);opacity:.8}
+.node.lvl1{background:var(--surface-2)}
+.node .n-t{font-size:12.5px;font-weight:600;line-height:1.35}
+.node .n-meta{display:flex;justify-content:space-between;gap:6px;font-size:11px;color:var(--muted)}
+.node.leaf{border-left:3px solid var(--line-strong)}
+.node.st-ok{border-left-color:var(--good)} .node.st-test{border-left-color:var(--warn)} .node.st-no{border-left-color:var(--bad);opacity:.75}
+.detail dl{display:grid;grid-template-columns:130px 1fr;gap:8px 12px;margin:0;font-size:13px}
+.detail dt{color:var(--muted)} .detail dd{margin:0}
+.mece{display:flex;flex-wrap:wrap;gap:8px 16px;font-size:12px;color:var(--muted)}
+.mece b{color:var(--ink)}
+
+/* Programme */
+.ws-bars{display:flex;flex-direction:column;gap:12px}
+.ws-row{display:grid;grid-template-columns:minmax(0,230px) 1fr 110px;gap:12px;align-items:center;font-size:13px}
+.stack{position:relative;height:18px;background:var(--surface-2);border-radius:4px}
+.stack i{position:absolute;left:0;top:0;bottom:0;border-radius:4px}
+.stack .ident{background:var(--accent-soft);border:1px solid var(--accent)}
+.stack .real{background:var(--accent);top:4px;bottom:4px;left:3px}
+.stack .target{position:absolute;top:-4px;bottom:-4px;width:2px;background:var(--ink)}
+.mile{display:flex;overflow-x:auto;padding:8px 0 4px}
+.mile button{flex:1 0 130px;border:0;background:transparent;text-align:left;border-top:3px solid var(--line);padding:8px 10px 0 0;font-size:12px;position:relative}
+.mile button.done{border-top-color:var(--accent)} .mile button.now{border-top-color:var(--gold)}
+.mile button::before{content:"";position:absolute;top:-7px;left:0;width:11px;height:11px;border-radius:50%;background:var(--surface);border:2px solid var(--line-strong)}
+.mile button.done::before{background:var(--accent);border-color:var(--accent)}
+.mile button.now::before{background:var(--gold);border-color:var(--gold)}
+.mile button:hover{color:var(--accent)}
+.mile b{display:block;font-family:var(--f-mono);font-weight:500;font-size:11px;color:var(--muted)}
+
+/* Dialoge */
+dialog{border:0;border-radius:15px;padding:0;width:min(600px, calc(100vw - 32px));max-height:calc(100vh - 48px);background:var(--surface);color:var(--ink);box-shadow:var(--shadow)}
+dialog::backdrop{background:var(--backdrop)}
+.dlg{display:flex;flex-direction:column;gap:14px;padding:22px}
+.fgrid{display:grid;grid-template-columns:1fr 1fr;gap:12px 14px}
+.field{display:flex;flex-direction:column;gap:4px;min-width:0}
+.field.full{grid-column:1/-1}
+.field label{font-size:12px;font-weight:500;color:var(--muted)}
+.field input,.field select,.field textarea{border:1px solid var(--line-strong);background:var(--surface);border-radius:8px;padding:8px 10px;width:100%}
+.field textarea{min-height:68px;resize:vertical}
+.field input:focus,.field select:focus,.field textarea:focus{outline:2px solid var(--accent);outline-offset:0;border-color:var(--accent)}
+.err{color:var(--bad);background:var(--bad-soft);border-radius:8px;padding:8px 10px;font-size:13px}
+.dlg-foot{display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap}
+
+.toast{position:fixed;bottom:calc(18px + env(safe-area-inset-bottom,0px));right:calc(18px + env(safe-area-inset-right,0px));background:var(--ink);color:var(--bg);padding:10px 14px;border-radius:10px;font-size:13px;opacity:0;transform:translateY(8px);transition:.2s;pointer-events:none;z-index:50;max-width:min(420px, calc(100vw - 36px))}
+.toast.show{opacity:1;transform:none}
+.toast.bad{background:var(--bad);color:#fff}
+
+@media (max-width:1180px){ .g4{grid-template-columns:repeat(2,minmax(0,1fr))} .bcg-wrap,.gtd-cols{grid-template-columns:1fr} .lists{grid-template-columns:1fr 1fr} .review{grid-template-columns:1fr 1fr} }
+@media (max-width:860px){
+  .app{grid-template-columns:1fr}
+  .rail{position:sticky;top:env(safe-area-inset-top,0px);height:auto;flex-direction:row;align-items:center;padding:10px max(16px, env(safe-area-inset-right,0px)) 10px max(16px, env(safe-area-inset-left,0px));gap:14px;overflow-x:auto;z-index:5;border-right:0;border-bottom:1px solid var(--line)}
+  body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--rail)}
+  .brand span,.nav-group,.rail-foot,.nav a .tag{display:none}
+  .wordmark{font-size:13px;white-space:nowrap}
+  .nav{flex-direction:row}
+  .nav a{white-space:nowrap}
+  .main{padding-left:max(16px, env(safe-area-inset-left,0px));padding-right:max(16px, env(safe-area-inset-right,0px))}
+  .g2,.g3{grid-template-columns:1fr}
+  .kr{grid-template-columns:1fr 1fr;gap:6px 12px}
+  .kr .k-t{grid-column:1/-1}
+  .ws-row{grid-template-columns:1fr 100px}
+  .ws-row .stack{grid-column:1/-1;grid-row:2}
+}
+@media (max-width:560px){ .g4,.lists,.review,.fgrid{grid-template-columns:1fr} h1{font-size:23px} .okr{grid-template-columns:1fr} .detail dl{grid-template-columns:1fr} .step{grid-template-columns:30px 1fr} .step > .row{grid-column:2} }
+@media (prefers-reduced-motion: reduce){ *{transition:none!important} }
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="rail">
+    <div class="brand"><span class="wordmark" id="brandName">Mandat Cockpit</span><span id="brandTag"></span></div>
+    <nav class="nav" id="nav">
+      <a href="#start" data-v="start"><svg viewBox="0 0 24 24"><path d="M4 12l5 5L20 6"/></svg>Einrichtung<span class="tag" id="tagStart"></span></a>
+      <div class="nav-group">Steuerung</div>
+      <a href="#cockpit" data-v="cockpit"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>Cockpit</a>
+      <a href="#okr" data-v="okr"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5"/></svg>OKRs<span class="tag" id="tagOkr"></span></a>
+      <a href="#kpi" data-v="kpi"><svg viewBox="0 0 24 24"><path d="M3 17l5-5 4 3 8-8"/><path d="M15 7h5v5"/></svg>KPI Health<span class="tag" id="tagKpi"></span></a>
+      <div class="nav-group">Umsetzung</div>
+      <a href="#gtd" data-v="gtd"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/><path d="M17 16l2 2 3-4"/></svg>GTD Aufgaben<span class="tag" id="tagGtd"></span></a>
+      <a href="#programme" data-v="programme"><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Programme</a>
+      <div class="nav-group">Analyse</div>
+      <a href="#portfolio" data-v="portfolio"><svg viewBox="0 0 24 24"><path d="M12 3v18M3 12h18"/><circle cx="7" cy="7" r="2"/><circle cx="17" cy="16" r="3"/></svg>BCG Portfolio</a>
+      <a href="#baum" data-v="baum"><svg viewBox="0 0 24 24"><rect x="2" y="10" width="6" height="4" rx="1"/><rect x="16" y="3" width="6" height="4" rx="1"/><rect x="16" y="10" width="6" height="4" rx="1"/><rect x="16" y="17" width="6" height="4" rx="1"/><path d="M8 12h4M12 5v14M12 5h4M12 12h4M12 19h4"/></svg>Issue Trees</a>
+    </nav>
+    <div class="rail-foot" id="railFoot">Daten werden lokal in SQLite gespeichert.</div>
+  </aside>
+  <main class="main">
+    <div class="offline" id="offline" hidden></div>
+    <div id="main"><p class="muted">Lade Daten …</p></div>
+  </main>
+</div>
+
+<dialog id="dlg"><form class="dlg" id="dlgForm" method="dialog" novalidate></form></dialog>
+<dialog id="cfm"><div class="dlg"><h2 id="cfmTitle">Wirklich löschen?</h2><p id="cfmText" class="muted"></p>
+  <div class="dlg-foot"><button class="btn ghost" id="cfmNo" type="button">Abbrechen</button><button class="btn danger" id="cfmYes" type="button">Löschen</button></div></div></dialog>
+<div id="lists" hidden></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+"use strict";
+/* ====================================================== Grundlagen */
+const $ = s => document.querySelector(s);
+const esc = v => String(v ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const fmt = (v, d) => v == null || v === "" || isNaN(v) ? "–" : Number(v).toLocaleString("de-DE", d == null ? {maximumFractionDigits:2} : {minimumFractionDigits:d, maximumFractionDigits:d});
+const withUnit = (v, u) => u ? `${fmt(v)} ${u}` : fmt(v);
+const pISO = s => { const [y,m,d] = String(s).split("-").map(Number); return new Date(y, m-1, d || 1); };
+const iso = d => `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
+const today = () => { const d = new Date(); d.setHours(0,0,0,0); return d; };
+const TODAY = () => iso(today());
+const dShort = s => { if(!s) return ""; if(s === TODAY()) return "heute"; const d = pISO(s); return d.toLocaleDateString("de-DE",{day:"2-digit", month:"2-digit"}) + "."; };
+const monthLabel = p => { const d = pISO(p + "-01"); return d.toLocaleDateString("de-DE",{month:"short", year:"2-digit"}); };
+function isoWeek(d){ const t = new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate())); const day = t.getUTCDay() || 7; t.setUTCDate(t.getUTCDate() + 4 - day); const y0 = new Date(Date.UTC(t.getUTCFullYear(),0,1)); return Math.ceil(((t - y0) / 864e5 + 1) / 7); }
+
+const STATUS_TXT = {good:"Im Plan", warn:"Beobachten", bad:"Kritisch", neutral:"Offen", "":"Ohne Ampel"};
+const STATUS_OPTS = [["","ohne Ampel"],["good","Grün: im Plan"],["warn","Gelb: beobachten"],["bad","Rot: kritisch"]];
+const pill = (st, txt) => `<span class="pill p-${st || "neutral"}">${esc(txt || STATUS_TXT[st || ""])}</span>`;
+const ICON = {
+  edit:'<svg viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16v4z"/><path d="M13 7l4 4"/></svg>',
+  del:'<svg viewBox="0 0 24 24"><path d="M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13"/></svg>',
+  plus:'<svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>'
+};
+const J = o => esc(JSON.stringify(o));
+const btn = (label, attrs, kind="primary") => `<button type="button" class="btn ${kind}" ${attrs}>${label}</button>`;
+const addBtn = (label, form, defs, kind="primary", go="") => btn(label, `data-add="${form}" data-def="${J(defs||{})}"${go?` data-go="${go}"`:""}`, kind);
+function acts(form, id, name){
+  const res = FORMS[form].res;
+  return `<span class="acts"><button type="button" class="icon-btn" data-edit="${form}" data-id="${id}" title="Bearbeiten" aria-label="${esc(name)} bearbeiten">${ICON.edit}</button>`+
+         `<button type="button" class="icon-btn del" data-del="${res}" data-id="${id}" data-name="${esc(name)}" title="Löschen" aria-label="${esc(name)} löschen">${ICON.del}</button></span>`;
+}
+function toast(msg, bad=false){ const t = $("#toast"); t.textContent = msg; t.classList.toggle("bad", bad); t.classList.add("show"); clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove("show"), bad ? 4500 : 2400); }
+
+/* ====================================================== API */
+async function api(method, url, body){
+  const r = await fetch(url, {method, headers: body !== undefined ? {"Content-Type":"application/json"} : {}, body: body !== undefined ? JSON.stringify(body) : undefined});
+  if (r.status === 204) return null;
+  let data = null; try { data = await r.json(); } catch {}
+  if (!r.ok) throw new Error((data && data.error) || `Fehler ${r.status}`);
+  return data;
+}
+let S = null, IX = null, firstLoad = true;
+const UI = {kpiFilter:"Alle", ctx:"Alle", bcg:null, bcgSel:null, tree:null, node:null, kpiOpen:new Set()};
+
+async function reload(){
+  try {
+    S = await api("GET", "/api/state");
+    $("#offline").hidden = true;
+  } catch (e) {
+    $("#offline").hidden = false;
+    $("#offline").innerHTML = `<b>Backend nicht erreichbar.</b> Starte den Server mit <code>python cockpit/server.py</code> und öffne dann <code>http://127.0.0.1:8000</code>. (${esc(e.message)})`;
+    return;
+  }
+  buildIndex();
+  if (firstLoad && !location.hash) location.replace("#" + (isEmpty() ? "start" : "cockpit"));
+  firstLoad = false;
+  render(true);
+}
+async function run(promise, okMsg){
+  try { const r = await promise; if (okMsg) toast(okMsg); await reload(); return r; }
+  catch (e) { toast(e.message, true); throw e; }
+}
+function buildIndex(){
+  const by = (arr, key) => { const m = new Map(); for (const r of arr) { const k = r[key]; if (!m.has(k)) m.set(k, []); m.get(k).push(r); } return m; };
+  IX = { krs:by(S.key_results,"objective_id"), vals:by(S.kpi_values,"kpi_id"), bcg:by(S.bcg_items,"set_id"), nodes:by(S.tree_nodes,"tree_id"),
+         ws:by(S.workstreams,"program_id"), ms:by(S.milestones,"program_id"), proj:new Map(S.gtd_projects.map(p => [p.id, p])) };
+  const s = S.settings;
+  $("#brandName").textContent = s.company || "Mandat Cockpit";
+  $("#brandTag").textContent = s.tagline || "";
+  document.title = (s.company ? s.company + " · " : "") + "Mandat Cockpit";
+  const uniq = a => [...new Set(a.filter(Boolean))].sort((x,y) => x.localeCompare(y,"de"));
+  const owners = uniq([...S.objectives.map(o=>o.owner), ...S.workstreams.map(w=>w.owner), ...S.tree_nodes.map(n=>n.owner)]);
+  const ctxs = uniq(["@Telefon","@Computer","@Büro","@Klient","@Unterwegs", ...S.gtd_items.map(i=>i.context)]);
+  const cats = uniq(["Wachstum","Delivery","Finanzen","People","Qualität", ...S.kpis.map(k=>k.category)]);
+  const dl = (id, arr) => `<datalist id="${id}">${arr.map(v=>`<option value="${esc(v)}">`).join("")}</datalist>`;
+  $("#lists").innerHTML = dl("owners", owners) + dl("contexts", ctxs) + dl("kpicats", cats) +
+    dl("treekinds", ["Lösungsbaum (Hypothesen-getrieben)","Diagnosebaum (Ursachen, MECE)","Workstream-Baum"]);
+}
+const isEmpty = () => ["objectives","kpis","gtd_items","gtd_projects","bcg_sets","trees","programs"].every(k => !S[k].length);
+
+/* ====================================================== Berechnungen */
+function soll(){
+  const s = S.settings; if (!s.cycle_start || !s.cycle_end) return null;
+  const a = pISO(s.cycle_start), b = pISO(s.cycle_end);
+  return Math.round(Math.max(0, Math.min(1, (today() - a) / (b - a))) * 100);
+}
+function krProg(k){
+  const s = k.start_value ?? 0, z = k.target_value, c = k.current_value ?? s;
+  if (z === s) return c === z ? 1 : 0;
+  return Math.max(0, Math.min(1, (c - s) / (z - s)));
+}
+const objProg = o => { const krs = IX.krs.get(o.id) || []; return krs.length ? krs.reduce((a,k) => a + krProg(k), 0) / krs.length : 0; };
+function krState(p){ const t = (soll() ?? 50) / 100; return p >= t - .05 ? "good" : p >= t - .2 ? "warn" : "bad"; }
+const kpiVals = k => (IX.vals.get(k.id) || []).slice().sort((a,b) => a.period.localeCompare(b.period));
+const nextOpen = () => S.gtd_items.filter(i => i.list === "next" && !i.done);
+const projNext = p => nextOpen().find(i => i.project_id === p.id);
+const linkHref = l => /^O\d/i.test(l) ? "#okr" : /^(WS|PIP)/i.test(l) ? "#programme" : "";
+const linkChip = l => !l ? "" : linkHref(l) ? `<a class="chip" href="${linkHref(l)}">${esc(l)}</a>` : `<span class="chip">${esc(l)}</span>`;
+
+function ring(p, st){
+  const r = 26, c = 2 * Math.PI * r, col = {good:"var(--good)", warn:"var(--warn)", bad:"var(--bad)"}[st];
+  return `<div class="okr-ring"><svg viewBox="0 0 64 64" width="64" height="64" aria-hidden="true"><circle cx="32" cy="32" r="${r}" fill="none" stroke="var(--surface-2)" stroke-width="7"/>
+    <circle cx="32" cy="32" r="${r}" fill="none" stroke="${col}" stroke-width="7" stroke-linecap="round" stroke-dasharray="${(c*p).toFixed(1)} ${c.toFixed(1)}" transform="rotate(-90 32 32)"/></svg><b>${Math.round(p*100)}%</b></div>`;
+}
+function spark(vals, st){
+  if (vals.length < 2) return `<div class="spark-empty">${vals.length ? "Ab dem zweiten Messwert erscheint ein Trend" : "Noch keine Messwerte"}</div>`;
+  const w = 200, h = 36, p = 3, v = vals.map(x => x.value), mn = Math.min(...v), mx = Math.max(...v), rg = (mx - mn) || 1;
+  const pts = v.map((y,i) => [p + i * (w - 2*p) / (v.length - 1), h - p - (y - mn) / rg * (h - 2*p)]);
+  const line = pts.map((q,i) => (i ? "L" : "M") + q[0].toFixed(1) + " " + q[1].toFixed(1)).join(" ");
+  const col = {good:"var(--good)", warn:"var(--warn)", bad:"var(--bad)"}[st] || "var(--accent)";
+  const last = pts[pts.length-1];
+  return `<svg class="spark" viewBox="0 0 ${w} ${h}" preserveAspectRatio="none" aria-hidden="true">
+    <line x1="0" x2="${w}" y1="${h/2}" y2="${h/2}" stroke="var(--line)" stroke-dasharray="2 3" vector-effect="non-scaling-stroke"/>
+    <path d="${line} L${last[0]} ${h} L${p} ${h} Z" fill="${col}" opacity=".12"/>
+    <path d="${line}" fill="none" stroke="${col}" stroke-width="1.8" vector-effect="non-scaling-stroke" stroke-linejoin="round"/>
+    <circle cx="${last[0]}" cy="${last[1]}" r="3" fill="${col}"/></svg>`;
+}
+function header(eyebrow, title, sub, method, actions=""){
+  return `<div class="topbar"><div><div class="eyebrow">${eyebrow}</div><h1>${title}</h1>${sub ? `<p class="sub">${sub}</p>` : ""}</div>
+    <div class="top-actions">${method ? `<span class="method">${method}</span>` : ""}${actions}</div></div>`;
+}
+const empty = (title, text, buttons) => `<div class="empty"><h3>${title}</h3><p>${text}</p><div class="row">${buttons}</div></div>`;
+
+/* ====================================================== Formulare */
+const ENERGY = [["","–"],["niedrig","niedrig"],["mittel","mittel"],["hoch","hoch"]];
+const projOpts = () => [["","kein Projekt"], ...S.gtd_projects.map(p => [p.id, p.title])];
+const F = (name, label, type="text", o={}) => ({name, label, type, ...o});
+const FORMS = {
+  settings:{title:"Unternehmen & OKR-Zyklus", hint:"Der OKR-Zyklus bestimmt den Soll-Fortschritt: Ist die Hälfte der Zeit vorbei, sollten Key Results etwa bei 50 % stehen.",
+    fields:[F("company","Firmenname","text",{req:1}),F("tagline","Claim"),F("user_name","Dein Vorname (für die Begrüßung)"),F("cycle_name","Name des OKR-Zyklus","text",{ph:"z. B. H1 2027"}),
+            F("cycle_start","Zyklus beginnt","date"),F("cycle_end","Zyklus endet","date")],
+    load:() => S.settings, submit:v => api("PUT","/api/settings",v)},
+  objective:{res:"objectives", title:"Objective", hint:"Ein Objective ist qualitativ und richtungsweisend. Gute Praxis: 2 bis 5 Objectives je Zyklus.",
+    fields:[F("code","Kürzel","text",{ph:"O1"}),F("owner","Owner","text",{list:"owners"}),F("title","Objective","textarea",{req:1,full:1,ph:"z. B. Führende Adresse für Board-Mandate im DACH-Mittelstand"})]},
+  kr:{res:"key_results", title:"Key Result", hint:"Ein Key Result ist messbar: Startwert, Zielwert und aktueller Stand. Ein sinkender Zielwert (z. B. Kostenquote) funktioniert ebenfalls.",
+    fields:[F("title","Key Result","textarea",{req:1,full:1}),F("start_value","Startwert","number"),F("target_value","Zielwert","number",{req:1}),F("current_value","Aktueller Wert","number"),
+            F("unit","Einheit","text",{ph:"%, Mio €, Wo …"}),F("confidence","Confidence 1–10","number",{min:1,max:10,step:1}),F("link","Verknüpfung","select",{opts:[["","keine"],["baum","Issue Tree"],["programme","Programm"]]})]},
+  kpi:{res:"kpis", title:"KPI", hint:"KPIs messen die laufende Gesundheit des Geschäfts. Die Ampel setzt du selbst, Monatswerte erfasst du danach im KPI-Kärtchen.",
+    fields:[F("category","Kategorie","text",{req:1,list:"kpicats"}),F("name","Name","text",{req:1}),F("unit","Einheit","text",{ph:"%, Tage, T€"}),
+            F("target_text","Ziel / Korridor","text",{ph:"Ziel ≥ 88 %"}),F("status","Ampel","select",{opts:STATUS_OPTS})]},
+  kpival:{res:"kpi_values", title:"Messwert erfassen", hint:"Gibt es für den Monat schon einen Wert, wird er überschrieben.",
+    fields:[F("period","Monat","month",{req:1}),F("value","Wert","number",{req:1})],
+    init:() => ({period: TODAY().slice(0,7)}),
+    submit:(v, ctx, defs) => { const ex = S.kpi_values.find(x => x.kpi_id === defs.kpi_id && x.period === v.period);
+      return ex ? api("PATCH", `/api/kpi_values/${ex.id}`, {value:v.value}) : api("POST","/api/kpi_values",{...v, kpi_id:defs.kpi_id}); }},
+  inbox:{res:"gtd_items", title:"In die Inbox", fixed:{list:"inbox"}, fields:[F("title","Was ist es?","textarea",{req:1,full:1}),F("note","Quelle / Notiz","text",{full:1})]},
+  next:{res:"gtd_items", title:"Nächste Aktion", fixed:{list:"next"}, hint:"Formuliere eine sichtbare, konkrete Tätigkeit mit Verb: „Anrufen“, „Entwurf schreiben“.",
+    fields:[F("title","Aktion","textarea",{req:1,full:1}),F("context","Kontext","text",{list:"contexts",ph:"@Telefon"}),F("project_id","Projekt","select",{opts:projOpts,int:1}),
+            F("duration","Dauer","text",{ph:"30 min"}),F("energy","Energie","select",{opts:ENERGY}),F("due","Fällig","date")]},
+  waiting:{res:"gtd_items", title:"Warten auf", fixed:{list:"waiting"}, fields:[F("title","Worauf wartest du?","textarea",{req:1,full:1}),F("who","Von wem?","text"),F("since","Seit","date")],
+    init:() => ({since:TODAY()})},
+  someday:{res:"gtd_items", title:"Irgendwann / Vielleicht", fixed:{list:"someday"}, fields:[F("title","Idee","textarea",{req:1,full:1}),F("note","Notiz","text",{full:1})]},
+  reference:{res:"gtd_items", title:"Referenz", fixed:{list:"reference"}, fields:[F("title","Titel","textarea",{req:1,full:1}),F("note","Ablageort / Notiz","text",{full:1})]},
+  project:{res:"gtd_projects", title:"Projekt", hint:"In GTD ist jedes Vorhaben mit mehr als einem Schritt ein Projekt. Jedes Mandat ist ein Projekt.",
+    fields:[F("title","Projekt","text",{req:1,full:1}),F("outcome","Gewünschtes Ergebnis","textarea",{full:1}),F("due","Fällig","date"),F("link","Bezug (z. B. O1, WS2, PIP)"),F("status","Status","select",{opts:[["neutral","Offen"],["good","Läuft"],["warn","Verzug"],["bad","Kritisch"]]})]},
+  review:{res:"review_items", title:"Punkt der Weekly-Review-Checkliste", fields:[F("title","Prüfpunkt","text",{req:1,full:1})]},
+  clarify_next:{title:"Klären: nächste Aktion", hint:"Der Eintrag wandert mit diesen Angaben in die Liste „Nächste Aktionen“.",
+    fields:[F("title","Aktion","textarea",{req:1,full:1}),F("context","Kontext","text",{list:"contexts",ph:"@Telefon"}),F("project_id","Projekt","select",{opts:projOpts,int:1}),
+            F("duration","Dauer","text",{ph:"30 min"}),F("energy","Energie","select",{opts:ENERGY}),F("due","Fällig","date")],
+    init:ctx => ({title:ctx.title}),
+    submit:async (v, ctx) => { const {title, ...rest} = v; if (title !== ctx.title) await api("PATCH", `/api/gtd_items/${ctx.id}`, {title}); return api("POST", `/api/gtd_items/${ctx.id}/clarify`, {to:"next", ...rest}); }},
+  clarify_project:{title:"Klären: Projekt anlegen", hint:"Braucht es mehr als einen Schritt, ist es ein Projekt. Lege gleich die erste nächste Aktion fest.",
+    fields:[F("title","Projekt","text",{req:1,full:1}),F("outcome","Gewünschtes Ergebnis","textarea",{full:1}),F("next_action","Erste nächste Aktion","text",{full:1}),
+            F("context","Kontext der Aktion","text",{list:"contexts"}),F("due","Projekt fällig","date"),F("link","Bezug (z. B. O1, WS2)")],
+    init:ctx => ({title:ctx.title}), submit:(v, ctx) => api("POST", `/api/gtd_items/${ctx.id}/clarify`, {to:"project", ...v})},
+  clarify_waiting:{title:"Klären: delegieren", fields:[F("who","Delegiert an","text",{req:1}),F("since","Seit","date")],
+    init:() => ({since:TODAY()}), submit:(v, ctx) => api("POST", `/api/gtd_items/${ctx.id}/clarify`, {to:"waiting", ...v})},
+  bcgset:{res:"bcg_sets", title:"BCG-Matrix", hint:"Zum Beispiel eine Matrix für das eigene Leistungsportfolio und eine für die Klientenmärkte.",
+    fields:[F("title","Titel","text",{req:1,ph:"Service-Portfolio"}),F("growth_mid","Wachstumsschwelle in %","number",{ph:"6"}),F("subtitle","Was zeigt die Bubble-Größe?","text",{full:1,ph:"Bubble = Umsatz in Mio €"})],
+    init:() => ({growth_mid:6})},
+  bcgitem:{res:"bcg_items", title:"Segment", hint:"Relativer Marktanteil: eigener Anteil geteilt durch den Anteil des stärksten Wettbewerbers. 1,0 heißt gleich groß, über 1 bist du Marktführer.",
+    fields:[F("name","Segment","text",{req:1,full:1}),F("revenue","Umsatz (Bubble-Größe)","number",{min:0}),F("rel_share","Relativer Marktanteil (×)","number",{req:1,min:0.01}),
+            F("growth","Marktwachstum p. a. in %","number",{req:1}),F("strategy","Normstrategie / Entscheidung","textarea",{full:1})]},
+  tree:{res:"trees", title:"Issue Tree", hint:"Formuliere eine Schlüsselfrage. Danach zerlegst du sie im Baum Ebene für Ebene, überschneidungsfrei und vollständig (MECE).",
+    fields:[F("question","Schlüsselfrage","textarea",{req:1,full:1,ph:"Wie steigern wir die EBIT-Marge von 16 % auf 19 % bis Ende 2027?"}),
+            F("kind","Art des Baums","text",{list:"treekinds"}),F("gap","Lücke / Größenordnung","text"),F("root_title","Kurztitel des Ursprungsknotens","text",{full:1,createOnly:1,ph:"EBIT-Marge 16 % → 19 %"})]},
+  node:{res:"tree_nodes", title:"Knoten", hint:"Zwischenebenen bleiben ohne Status. Blätter bekommen eine prüfbare Hypothese, einen Status und einen Owner.",
+    fields:[F("title","Titel","text",{req:1,full:1}),F("metric","Hebel / Kennzahl","text",{ph:"+0,5 Mio €"}),
+            F("status","Status (nur Blätter)","select",{opts:[["","– Zwischenebene"],["open","offen"],["test","in Prüfung"],["ok","bestätigt"],["no","verworfen"]]}),
+            F("hypothesis","Hypothese","textarea",{full:1}),F("analysis","Analyse / Evidenz","textarea",{full:1}),F("workstream","Workstream"),F("owner","Owner","text",{list:"owners"})]},
+  program:{res:"programs", title:"Programm", hint:"Kostensenkung misst Einsparungen in Geld (Ziel, identifiziert, realisiert). Performance Improvement misst Hebel über Kennzahlen.",
+    fields:[F("name","Name","text",{req:1}),F("kind","Art","select",{req:1,opts:[["savings","Kostensenkung (Einsparungen)"],["pip","Performance Improvement (Kennzahlen)"]]}),
+            F("label","Bezeichnung","text",{ph:"Kostensenkungsprogramm"}),F("sponsor","Sponsor"),F("goal","Ziel","textarea",{full:1}),F("okr","Bezug OKR","text",{ph:"O2"}),F("unit","Einheit der Einsparung","text",{ph:"T€"})],
+    init:() => ({kind:"savings", unit:"T€"})},
+  ws_savings:{res:"workstreams", title:"Workstream", fields:[F("code","Kürzel","text",{ph:"WS1"}),F("name","Workstream","text",{req:1}),F("owner","Owner","text",{list:"owners"}),
+    F("status","Status","select",{opts:STATUS_OPTS}),F("target","Ziel","number",{min:0}),F("identified","Identifiziert","number",{min:0}),F("realized","Realisiert","number",{min:0}),F("next_step","Nächster Schritt","text",{full:1})]},
+  ws_pip:{res:"workstreams", title:"Hebel", fields:[F("code","Kürzel","text",{ph:"PIP-1"}),F("name","Hebel","text",{req:1}),F("owner","Owner","text",{list:"owners"}),F("metric","Messgröße"),
+    F("baseline","Baseline"),F("current","Aktuell"),F("target_text","Ziel"),F("status","Status","select",{opts:STATUS_OPTS})]},
+  milestone:{res:"milestones", title:"Meilenstein", fields:[F("date_label","Zeitpunkt","text",{req:1,ph:"Mär 2027"}),F("state","Stand","select",{opts:[["","geplant"],["now","aktuell"],["done","erreicht"]]}),F("title","Meilenstein","text",{req:1,full:1})]},
+};
+
+let FORM = null;
+function openForm(key, {row=null, defs={}, ctx=null} = {}){
+  const def = FORMS[key];
+  const vals = def.load ? def.load() : row ? row : {...(def.init ? def.init(ctx || defs) : {}), ...defs};
+  FORM = {key, def, row, defs, ctx};
+  const fld = f => {
+    if (f.createOnly && row) return "";
+    const v = vals[f.name], id = "f_" + f.name, req = f.req ? " required" : "";
+    let input;
+    if (f.type === "textarea") input = `<textarea id="${id}" name="${f.name}"${req} placeholder="${esc(f.ph||"")}">${esc(v)}</textarea>`;
+    else if (f.type === "select") {
+      const opts = typeof f.opts === "function" ? f.opts() : f.opts;
+      input = `<select id="${id}" name="${f.name}"${req}>${opts.map(([ov,ol]) => `<option value="${esc(ov)}"${String(v ?? "") === String(ov) ? " selected" : ""}>${esc(ol)}</option>`).join("")}</select>`;
+    } else {
+      const extra = f.type === "number" ? ` step="${f.step || "any"}"${f.min != null ? ` min="${f.min}"` : ""}${f.max != null ? ` max="${f.max}"` : ""}` : "";
+      input = `<input id="${id}" name="${f.name}" type="${f.type}"${extra}${req}${f.list ? ` list="${f.list}"` : ""} value="${esc(v)}" placeholder="${esc(f.ph||"")}" autocomplete="off">`;
+    }
+    return `<div class="field${f.full ? " full" : ""}"><label for="${id}">${esc(f.label)}${f.req ? " *" : ""}</label>${input}</div>`;
+  };
+  const verb = def.load ? "" : row ? " bearbeiten" : (def.submit ? "" : " anlegen");
+  $("#dlgForm").innerHTML = `<h2>${esc(def.title)}${verb}</h2>${def.hint ? `<p class="hint">${esc(def.hint)}</p>` : ""}
+    <div class="fgrid">${def.fields.map(fld).join("")}</div><div class="err" id="dlgErr" hidden></div>
+    <div class="dlg-foot"><button type="button" class="btn ghost" data-close>Abbrechen</button><button type="submit" class="btn primary">Speichern</button></div>`;
+  $("#dlg").showModal();
+  const first = $("#dlgForm").querySelector("input,textarea,select"); if (first) first.focus();
+}
+$("#dlgForm").addEventListener("submit", async e => {
+  e.preventDefault();
+  const {def, row, defs, ctx} = FORM, v = {};
+  for (const f of def.fields) {
+    const el = $("#f_" + f.name); if (!el) continue;
+    let x = el.value.trim();
+    if (f.req && !x) { showErr(`Bitte „${f.label}“ ausfüllen.`); el.focus(); return; }
+    if (f.type === "number" || f.int) x = x === "" ? null : Number(x.replace(",", "."));
+    v[f.name] = x;
+  }
+  try {
+    if (def.submit) await def.submit(v, ctx, defs);
+    else if (row) await api("PATCH", `/api/${def.res}/${row.id}`, v);
+    else await api("POST", `/api/${def.res}`, {...defs, ...(def.fixed||{}), ...v});
+    $("#dlg").close(); toast("Gespeichert."); await reload();
+  } catch (err) { showErr(err.message); }
+});
+function showErr(m){ const el = $("#dlgErr"); el.textContent = m; el.hidden = false; }
+$("#dlg").addEventListener("click", e => { if (e.target.closest("[data-close]")) $("#dlg").close(); });
+
+function confirmBox(title, text){
+  return new Promise(res => {
+    $("#cfmTitle").textContent = title; $("#cfmText").textContent = text;
+    const d = $("#cfm"), done = ok => { d.close(); $("#cfmYes").onclick = $("#cfmNo").onclick = null; res(ok); };
+    $("#cfmYes").onclick = () => done(true); $("#cfmNo").onclick = () => done(false); d.oncancel = () => done(false);
+    d.showModal();
+  });
+}
+
+/* ====================================================== Views */
+function viewStart(){
+  const s = S.settings, n = k => S[k].length;
+  const steps = [
+    {t:"Unternehmen & OKR-Zyklus", done:!!(s.cycle_start && s.cycle_end), info:s.cycle_start ? `${esc(s.cycle_name || "Zyklus")}: ${dShort(s.cycle_start)} bis ${dShort(s.cycle_end)}` : "",
+     p:"Firmenname, dein Name für die Begrüßung und der Zeitraum des OKR-Zyklus. Daraus berechnet das Cockpit den Soll-Fortschritt.",
+     a:btn("Einstellungen öffnen", `data-add="settings"`, s.cycle_start ? "ghost" : "primary")},
+    {t:"OKRs: strategische Ziele", done:n("objectives") > 0 && n("key_results") > 0, info:`${n("objectives")} Objectives · ${n("key_results")} Key Results`,
+     p:"2 bis 5 qualitative Objectives, darunter je 2 bis 4 messbare Key Results mit Start-, Ziel- und Istwert.",
+     a:addBtn("Objective anlegen","objective",{},"primary","okr")},
+    {t:"KPIs: Gesundheit des Geschäfts", done:n("kpis") > 0, info:`${n("kpis")} KPIs · ${n("kpi_values")} Messwerte`,
+     p:"Laufende Kennzahlen wie Fill-Rate, Time-to-Shortlist oder DSO mit Ziel und Ampel. Monatswerte zeigen den Trend.",
+     a:addBtn("KPI anlegen","kpi",{},"primary","kpi")},
+    {t:"GTD: Aufgaben & Projekte", done:n("gtd_items") > 0 || n("gtd_projects") > 0, info:`${n("gtd_items")} Einträge · ${n("gtd_projects")} Projekte`,
+     p:"Alles in die Inbox, dann klären: nächste Aktion, Projekt, delegieren oder später. Jedes Mandat ist ein Projekt mit genau einer nächsten Aktion.",
+     a:btn("Zur Inbox", `data-go="gtd"`) + (n("review_items") ? "" : btn("Weekly-Review-Checkliste einfügen", `data-review-defaults`, "ghost"))},
+    {t:"BCG-Matrix: Portfolio", done:n("bcg_sets") > 0 && n("bcg_items") > 0, info:`${n("bcg_sets")} Matrizen · ${n("bcg_items")} Segmente`,
+     p:"Leistungen oder Klientenmärkte nach relativem Marktanteil und Marktwachstum einordnen: Stars, Cash Cows, Question Marks, Poor Dogs.",
+     a:addBtn("Matrix anlegen","bcgset",{},"primary","portfolio")},
+    {t:"Issue Tree: Problem strukturieren", done:n("trees") > 0, info:`${n("trees")} Bäume · ${Math.max(0, n("tree_nodes") - n("trees"))} Unterpunkte`,
+     p:"Eine Schlüsselfrage MECE in Unterfragen zerlegen, bis jedes Blatt eine prüfbare Hypothese mit Owner und Workstream ist.",
+     a:addBtn("Baum anlegen","tree",{},"primary","baum")},
+    {t:"Programme & Workstreams", done:n("programs") > 0, info:`${n("programs")} Programme · ${n("workstreams")} Workstreams`,
+     p:"Kostensenkungs- oder Performance-Programme mit Workstreams, Zielen, Status und Meilensteinen.",
+     a:addBtn("Programm anlegen","program",{},"primary","programme")},
+  ];
+  const doneCount = steps.filter(x => x.done).length;
+  return header("Schritt für Schritt", "Einrichtung", "Das Cockpit startet leer. Arbeite die Schritte in beliebiger Reihenfolge ab oder lade Beispieldaten, um alles in Aktion zu sehen.") + `
+  <div class="view"><div class="grid" style="grid-template-columns:minmax(0,2fr) minmax(0,1fr)" id="startGrid">
+    <div class="panel"><div class="panel-h"><h2>${doneCount} von ${steps.length} Schritten erledigt</h2></div>
+      <div class="bar" style="margin-bottom:18px"><i style="width:${doneCount/steps.length*100}%"></i></div>
+      <div class="steps">${steps.map((x,i) => `<div class="step${x.done ? " done" : ""}"><span class="step-no">${x.done ? "✓" : i+1}</span>
+        <div><h3>${x.t}${x.info ? `<span class="muted small num">${x.info}</span>` : ""}</h3><p>${x.p}</p></div><div class="row">${x.a}</div></div>`).join("")}</div>
+    </div>
+    <div class="view">
+      <div class="panel"><h2>Beispieldaten</h2><p class="muted" style="margin:6px 0 14px">Erzeugt eine vollständige Beispielfirma: 4 OKRs, 18 KPIs mit 12 Monatswerten, GTD-Listen, zwei BCG-Matrizen, zwei Issue Trees und zwei Programme. Alle Personen und Zahlen sind erfunden.${isEmpty() ? "" : " <b>Ersetzt alle vorhandenen Einträge.</b>"}</p>
+        ${btn("Beispieldaten generieren", `data-sample`, "orange")}</div>
+      <div class="panel"><h2>Daten verwalten</h2><p class="muted" style="margin:6px 0 14px">Gespeichert in SQLite auf deinem Rechner. Der Export liefert alle Daten als JSON.</p>
+        <div class="row"><a class="btn ghost" href="/api/export" download="mandat-cockpit-export.json">Export (JSON)</a>${btn("Alles löschen", `data-reset`, "danger")}</div></div>
+    </div>
+  </div></div>`;
+}
+
+function viewCockpit(){
+  const s = S.settings, t = today(), h = new Date().getHours();
+  const greet = (h < 11 ? "Guten Morgen" : h < 18 ? "Guten Tag" : "Guten Abend") + (s.user_name ? ", " + esc(s.user_name) : "");
+  const eyebrow = t.toLocaleDateString("de-DE",{weekday:"long", day:"numeric", month:"long", year:"numeric"}) + " · KW " + isoWeek(t);
+  if (isEmpty()) return header(eyebrow, greet) + empty("Noch keine Daten", "Das Cockpit fasst OKRs, KPIs, Aufgaben und Programme zusammen, sobald sie angelegt sind.", btn("Zur Einrichtung", `data-go="start"`) + btn("Beispieldaten generieren", `data-sample`, "ghost"));
+  const sl = soll(), okrAvg = S.objectives.length ? S.objectives.reduce((a,o) => a + objProg(o), 0) / S.objectives.length : null;
+  const red = S.kpis.filter(k => k.status === "bad"), amber = S.kpis.filter(k => k.status === "warn");
+  const fit = S.programs.find(p => p.kind === "savings"), fws = fit ? (IX.ws.get(fit.id) || []) : [];
+  const sum = k => fws.reduce((a,w) => a + (w[k] || 0), 0);
+  const due = nextOpen().filter(i => i.due && i.due <= TODAY()).sort((a,b) => a.due.localeCompare(b.due));
+  const inbox = S.gtd_items.filter(i => i.list === "inbox").length, waiting = S.gtd_items.filter(i => i.list === "waiting").length;
+  const noNA = S.gtd_projects.filter(p => !projNext(p));
+  return header(eyebrow, greet, `Strategie, Gesundheit und Umsetzung${s.company ? " bei " + esc(s.company) : ""} auf einen Blick.`) + `
+  <div class="view">
+    <div class="grid g4">
+      <div class="panel stat"><span class="eyebrow">OKR-Fortschritt ${esc(s.cycle_name)}</span><span class="v">${okrAvg == null ? "–" : Math.round(okrAvg*100)}<small> %</small></span><span class="d">${sl != null ? `Soll heute ${sl} % · ` : ""}${S.objectives.length} Objectives</span></div>
+      <div class="panel stat"><span class="eyebrow">KPI Health</span><span class="v">${red.length}<small> kritisch</small></span><span class="d">${amber.length} beobachten · ${S.kpis.length - red.length - amber.length} weitere</span></div>
+      <div class="panel stat"><span class="eyebrow">${fit ? esc(fit.name) + " realisiert" : "Programme"}</span>${fit ? `<span class="v">${fmt(sum("realized"))}<small> von ${fmt(sum("target"))} ${esc(fit.unit)}</small></span><span class="d">identifiziert ${fmt(sum("identified"))} ${esc(fit.unit)}</span>` : `<span class="v">${S.programs.length}</span><span class="d">kein Kostensenkungsprogramm</span>`}</div>
+      <div class="panel stat"><span class="eyebrow">GTD heute</span><span class="v">${due.length}<small> Aktionen fällig</small></span><span class="d">${inbox} in der Inbox · ${waiting} warten</span></div>
+    </div>
+    <div class="grid g2">
+      <div class="panel"><div class="panel-h"><h2>Objectives</h2><a class="chip" href="#okr">Alle OKRs</a></div>
+        ${S.objectives.length ? S.objectives.map(o => { const p = objProg(o), st = krState(p); return `<div style="display:grid;grid-template-columns:38px 1fr 56px;gap:12px;align-items:center;padding:8px 0;border-top:1px solid var(--line)">
+          <span class="num muted">${esc(o.code)}</span><div style="min-width:0"><div style="font-weight:600;font-size:13.5px">${esc(o.title)}</div>
+          <div class="bar" style="margin-top:7px"><i style="width:${p*100}%;background:var(--${st})"></i>${sl != null ? `<span class="soll" style="left:${sl}%"></span>` : ""}</div></div>
+          <span class="num r">${Math.round(p*100)} %</span></div>`; }).join("") + (sl != null ? `<p class="muted small" style="margin-top:8px">Senkrechte Marke = zeitanteiliger Soll-Fortschritt (${sl} % des Zyklus vergangen).</p>` : "")
+          : `<p class="muted">Noch keine Objectives. ${addBtn("Objective anlegen","objective",{},"ghost sm","okr")}</p>`}
+      </div>
+      <div class="panel"><div class="panel-h"><h2>Gesundheit: Handlungsbedarf</h2><a class="chip" href="#kpi">KPI Health</a></div>
+        ${[...red, ...amber].length ? `<div class="tbl"><table><thead><tr><th>KPI</th><th class="r">Ist</th><th>Ziel</th><th>Status</th></tr></thead><tbody>
+        ${[...red, ...amber].slice(0,8).map(k => { const v = kpiVals(k).at(-1); return `<tr><td>${esc(k.name)}</td><td class="r num nowrap">${v ? withUnit(v.value, k.unit) : "–"}</td><td class="muted">${esc(k.target_text)}</td><td>${pill(k.status)}</td></tr>`; }).join("")}
+        </tbody></table></div>` : `<p class="muted">${S.kpis.length ? "Keine KPI steht auf Gelb oder Rot." : "Noch keine KPIs angelegt."}</p>`}</div>
+    </div>
+    <div class="grid g2">
+      <div class="panel"><div class="panel-h"><h2>Fällige nächste Aktionen</h2><a class="chip" href="#gtd">GTD</a></div>
+        ${due.map(actionRow).join("") || `<p class="muted">Heute ist nichts mehr fällig.</p>`}
+        ${noNA.length ? `<p class="hint" style="margin-top:12px;color:var(--bad);background:var(--bad-soft)">${noNA.length === 1 ? "1 Projekt hat" : noNA.length + " Projekte haben"} keine nächste Aktion: <b>${noNA.slice(0,3).map(p => esc(p.title)).join(", ")}</b>. Im Weekly Review klären.</p>` : ""}
+      </div>
+      <div class="panel"><div class="panel-h"><h2>${fit ? esc(fit.name) : "Programme"}</h2><a class="chip" href="#programme">Details</a></div>
+        ${fit && fws.length ? `<div class="ws-bars">${wsBars(fit, fws)}</div>${barLegend()}` : `<p class="muted">Noch kein Kostensenkungsprogramm mit Workstreams.</p>`}
+      </div>
+    </div>
+  </div>`;
+}
+
+function viewOKR(){
+  const sl = soll(), s = S.settings;
+  const sub = s.cycle_start ? `Zyklus ${esc(s.cycle_name)} vom ${pISO(s.cycle_start).toLocaleDateString("de-DE")} bis ${pISO(s.cycle_end).toLocaleDateString("de-DE")} · heute ${sl} % der Laufzeit vergangen.` : `Noch kein OKR-Zyklus festgelegt. ${btn("Zyklus festlegen", `data-add="settings"`, "ghost sm")}`;
+  return header("Strategische Ziele", "OKRs " + esc(s.cycle_name), sub, "OKR · Objectives & Key Results", addBtn("Objective anlegen","objective")) + `<div class="view">
+  ${S.objectives.length ? S.objectives.map(o => { const krs = IX.krs.get(o.id) || [], p = objProg(o), st = krState(p); return `
+    <div class="panel"><div class="okr">${ring(p, st)}<div style="min-width:0">
+      <div class="panel-h" style="margin-bottom:8px"><div><div class="eyebrow">${esc(o.code)}${o.owner ? " · Owner " + esc(o.owner) : ""}</div><h2 style="margin-top:2px">${esc(o.title)}</h2></div>
+        <div class="row">${krs.length ? pill(st, st === "good" ? "On Track" : st === "warn" ? "At Risk" : "Off Track") : ""}${acts("objective", o.id, o.title)}</div></div>
+      ${krs.map((k,i) => { const kp = krProg(k), ks = krState(kp), d = Math.max(...[k.start_value, k.target_value, k.current_value].map(x => x == null || Number.isInteger(x) ? 0 : 1)); return `<div class="kr">
+        <div style="min-width:0"><div class="k-t"><span class="num muted">KR ${i+1}</span> ${esc(k.title)} ${k.link ? `<a class="chip" href="#${k.link}">${k.link === "baum" ? "Issue Tree" : "Programm"}</a>` : ""}</div>
+          <div class="k-v num">Start ${withUnit(k.start_value, k.unit)} → Ziel ${withUnit(k.target_value, k.unit)}</div></div>
+        <div class="bar"><i style="width:${kp*100}%;background:var(--${ks})"></i>${sl != null ? `<span class="soll" style="left:${sl}%"></span>` : ""}</div>
+        <div class="num r" style="font-weight:500">${k.current_value == null ? "–" : fmt(k.current_value, d ? 1 : 0) + (k.unit ? " " + esc(k.unit) : "")}</div>
+        <div title="Confidence ${k.confidence ?? "–"}/10"><div class="conf">${Array.from({length:10}, (_,j) => `<i class="${j < (k.confidence||0) ? "f" : ""}"></i>`).join("")}</div></div>
+        ${acts("kr", k.id, k.title)}</div>`; }).join("")}
+      <div style="margin-top:10px">${addBtn(`${ICON.plus} Key Result`, "kr", {objective_id:o.id}, "ghost sm")}</div>
+    </div></div></div>`; }).join("")
+  : empty("Lege dein erstes Objective an", "Objectives beschreiben, was ihr erreichen wollt. Key Results machen messbar, ob ihr es erreicht habt. Beispiel: „Delivery-Exzellenz wird zum Differenzierungsmerkmal“ mit dem Key Result „Time-to-Shortlist von 8,5 auf 6 Wochen“.",
+      addBtn("Objective anlegen","objective") + (S.settings.cycle_start ? "" : btn("Zuerst OKR-Zyklus festlegen", `data-add="settings"`, "ghost")))}</div>`;
+}
+
+function viewKPI(){
+  const map = {Kritisch:"bad", Beobachten:"warn", "Im Plan":"good"};
+  const list = S.kpis.filter(k => UI.kpiFilter === "Alle" || k.status === map[UI.kpiFilter]);
+  const groups = [...new Set(list.map(k => k.category))];
+  return header("Business Health", "KPI Health Metrics", "Laufende Kennzahlen mit Monatswerten. Die Ampel zeigt, wo das Geschäft Aufmerksamkeit braucht.", "KPI · Health Metrics", addBtn("KPI anlegen","kpi")) + `<div class="view">
+  ${S.kpis.length ? `<div class="row" style="justify-content:space-between">
+      <div class="seg">${["Alle","Kritisch","Beobachten","Im Plan"].map(c => `<button type="button" data-kpif="${c}" class="${UI.kpiFilter === c ? "on" : ""}">${c}${c !== "Alle" ? ` <span class="num">${S.kpis.filter(k => k.status === map[c]).length}</span>` : ""}</button>`).join("")}</div>
+      <span class="muted small">KPIs messen den Zustand, OKRs die Veränderung. Rote KPIs sind Kandidaten für neue Key Results.</span></div>
+    ${groups.map(g => `<div><h3 style="margin-bottom:10px">${esc(g)}</h3><div class="grid g4">
+      ${list.filter(k => k.category === g).map(k => { const vals = kpiVals(k), last = vals.at(-1); return `<div class="panel kpi s-${k.status || "none"}">
+        <div class="top"><span class="name">${esc(k.name)}</span>${acts("kpi", k.id, k.name)}</div>
+        <div class="row" style="justify-content:space-between"><span class="val">${last ? fmt(last.value) : "–"} <small>${esc(k.unit)}</small></span>${k.status ? pill(k.status) : ""}</div>
+        ${spark(vals, k.status)}
+        <div class="foot"><span>${esc(k.target_text)}</span><span class="num">${vals.length ? monthLabel(vals[0].period) + " – " + monthLabel(last.period) : ""}</span></div>
+        <div class="row" style="justify-content:space-between">${addBtn(`${ICON.plus} Wert`, "kpival", {kpi_id:k.id}, "ghost sm")}
+          ${vals.length ? `<details class="vals" data-kpiopen="${k.id}"${UI.kpiOpen.has(k.id) ? " open" : ""}><summary>${vals.length} Werte</summary><ul>${vals.slice().reverse().map(v => `<li><span class="num">${monthLabel(v.period)}: ${fmt(v.value)}</span><button type="button" class="icon-btn del" data-del="kpi_values" data-id="${v.id}" data-name="Wert ${monthLabel(v.period)}" aria-label="Wert löschen">${ICON.del}</button></li>`).join("")}</ul></details>` : ""}</div>
+      </div>`; }).join("")}</div></div>`).join("") || `<p class="muted">Keine KPIs mit diesem Status.</p>`}`
+  : empty("Lege deine erste KPI an", "Typische Health Metrics im Executive Search: Fill-Rate, Time-to-Shortlist, Placement-Retention, DSO, Auslastung, Klienten-NPS. Danach erfasst du Monatswerte, und das Cockpit zeigt den Trend.", addBtn("KPI anlegen","kpi"))}</div>`;
+}
+
+function actionRow(a){
+  const p = a.project_id ? IX.proj.get(a.project_id) : null;
+  return `<div class="action ${a.done ? "done" : ""}"><button type="button" class="check ${a.done ? "on" : ""}" data-done="${a.id}" aria-label="${a.done ? "Wieder öffnen" : "Erledigt"}: ${esc(a.title)}"></button>
+    <div style="min-width:0"><div class="a-t">${esc(a.title)}</div><div class="a-meta">${a.context ? `<span>${esc(a.context)}</span>` : ""}${p ? `<span>Projekt: ${esc(p.title)}</span>` : ""}${a.due ? `<span style="color:${!a.done && a.due <= TODAY() ? "var(--bad)" : "inherit"}">fällig ${dShort(a.due)}</span>` : ""}</div></div>
+    <span class="energy">${esc(a.duration)}${a.energy ? `<br>Energie ${esc(a.energy)}` : ""}</span>${acts("next", a.id, a.title)}</div>`;
+}
+
+function viewGTD(){
+  const items = S.gtd_items, inbox = items.filter(i => i.list === "inbox");
+  const next = items.filter(i => i.list === "next").sort((a,b) => a.done - b.done || (a.due || "9").localeCompare(b.due || "9"));
+  const ctxs = ["Alle", ...new Set(next.map(a => a.context || "ohne Kontext"))];
+  if (!ctxs.includes(UI.ctx)) UI.ctx = "Alle";
+  const shown = next.filter(a => UI.ctx === "Alle" || (a.context || "ohne Kontext") === UI.ctx);
+  const byCtx = [...new Set(shown.map(a => a.context || "ohne Kontext"))];
+  const listPanel = (title, list, form, extra) => { const l = items.filter(i => i.list === list); return `<div class="panel"><div class="panel-h"><h3>${title} <span class="num muted">${l.length}</span></h3>${addBtn(ICON.plus, form, {}, "ghost sm")}</div>
+    ${l.map(i => `<div class="mini-li"><div style="min-width:0">${esc(i.title)}${extra(i)}</div><span class="acts">${list === "someday" ? `<button type="button" class="btn ghost sm" data-activate="${i.id}" title="Zurück in die Inbox">Aktivieren</button>` : ""}${acts(form, i.id, i.title)}</span></div>`).join("") || `<p class="muted small">Leer.</p>`}</div>`; };
+  const reviewDone = S.review_items.filter(r => r.checked).length;
+  return header("Persönliches Arbeitssystem", "Getting Things Done", "Erfassen → Klären → Organisieren → Durchsehen → Erledigen. Jedes Mandat ist ein Projekt mit genau einer nächsten Aktion.", "GTD · David Allen") + `
+  <div class="view">
+    <form class="capture" id="capture"><input id="captureInput" aria-label="Neuen Gedanken erfassen" placeholder="Erfassen: Was beschäftigt dich gerade? Enter legt es in die Inbox." autocomplete="off"><button type="submit" class="btn primary">In die Inbox</button></form>
+    <div class="gtd-cols">
+      <div class="panel"><div class="panel-h"><h2>Inbox <span class="num muted" style="font-size:14px">${inbox.length}</span></h2><span class="muted small">Klären: Was ist es? Ist es umsetzbar?</span></div>
+        ${inbox.length ? inbox.map(i => `<div class="inbox-item"><div class="row" style="justify-content:space-between;align-items:flex-start;flex-wrap:nowrap"><div style="min-width:0"><div style="font-weight:500">${esc(i.title)}</div>${i.note ? `<div class="muted small">${esc(i.note)}</div>` : ""}</div>${acts("inbox", i.id, i.title)}</div>
+          <div class="clarify">
+            <button type="button" data-clar="next" data-id="${i.id}">→ Nächste Aktion</button><button type="button" data-clar="project" data-id="${i.id}">→ Projekt</button>
+            <button type="button" data-clar="done" data-id="${i.id}">2 Min: sofort erledigt</button><button type="button" data-clar="waiting" data-id="${i.id}">Delegieren</button>
+            <button type="button" data-clar="someday" data-id="${i.id}">Irgendwann</button><button type="button" data-clar="reference" data-id="${i.id}">Referenz</button>
+            <button type="button" data-clar="trash" data-id="${i.id}">Löschen</button></div></div>`).join("")
+          : `<p class="muted" style="padding:16px 0">Inbox Zero. Neue Gedanken oben im Eingabefeld erfassen.</p>`}
+      </div>
+      <div class="panel"><div class="panel-h"><h2>Nächste Aktionen <span class="num muted" style="font-size:14px">${next.filter(a => !a.done).length} offen</span></h2>${addBtn(`${ICON.plus} Aktion`, "next", {}, "ghost sm")}</div>
+        ${next.length ? `<div class="seg" style="margin-bottom:10px">${ctxs.map(c => `<button type="button" data-ctx="${esc(c)}" class="${UI.ctx === c ? "on" : ""}">${esc(c)}</button>`).join("")}</div>
+          ${byCtx.map(c => `<div class="ctx-block"><div class="ctx-h">${esc(c)}</div>${shown.filter(a => (a.context || "ohne Kontext") === c).map(actionRow).join("")}</div>`).join("")}`
+          : `<p class="muted">Noch keine nächsten Aktionen. Kläre Einträge aus der Inbox oder lege direkt eine Aktion an.</p>`}
+      </div>
+    </div>
+    <div class="panel"><div class="panel-h"><div><h2>Projekte</h2><span class="muted small">Gewünschtes Ergebnis und nächste Aktion, verknüpft mit OKR, Workstream oder PIP</span></div>${addBtn(`${ICON.plus} Projekt`, "project", {}, "ghost sm")}</div>
+      ${S.gtd_projects.length ? `<div class="tbl"><table><thead><tr><th>Projekt</th><th>Gewünschtes Ergebnis</th><th>Nächste Aktion</th><th>Fällig</th><th>Bezug</th><th>Status</th><th></th></tr></thead><tbody>
+      ${S.gtd_projects.map(p => { const na = projNext(p); return `<tr><td style="font-weight:600">${esc(p.title)}</td><td class="muted">${esc(p.outcome)}</td>
+        <td>${na ? esc(na.title) : `<span style="color:var(--bad)">Keine nächste Aktion</span> ${addBtn("festlegen", "next", {project_id:p.id}, "ghost sm")}`}</td>
+        <td class="num nowrap">${dShort(p.due)}</td><td>${linkChip(p.link)}</td><td>${pill(p.status || "neutral", {good:"Läuft", warn:"Verzug", bad:"Kritisch"}[p.status] || "Offen")}</td><td>${acts("project", p.id, p.title)}</td></tr>`; }).join("")}
+      </tbody></table></div>` : `<p class="muted">Noch keine Projekte. Ein Projekt ist alles, was mehr als einen Schritt braucht, zum Beispiel jedes Mandat.</p>`}</div>
+    <div class="lists">
+      ${listPanel("Warten auf", "waiting", "waiting", i => `<div class="muted small">${esc(i.who)}${i.since ? " · seit " + dShort(i.since) : ""}</div>`)}
+      ${listPanel("Irgendwann / Vielleicht", "someday", "someday", i => i.note ? `<div class="muted small">${esc(i.note)}</div>` : "")}
+      ${listPanel("Referenz", "reference", "reference", i => i.note ? `<div class="muted small">${esc(i.note)}</div>` : "")}
+    </div>
+    <div class="panel"><div class="panel-h"><div><h2>Weekly Review</h2><span class="muted small">Einmal pro Woche: alles einsammeln, Listen aktualisieren, das System wieder vertrauenswürdig machen.</span></div>
+      <div class="row"><span class="num muted">${reviewDone} / ${S.review_items.length}</span>${S.review_items.length ? btn("Neue Woche starten", `data-review-reset`, "ghost sm") : btn("Standard-Checkliste einfügen", `data-review-defaults`, "ghost sm")}${addBtn(ICON.plus, "review", {sort:S.review_items.length}, "ghost sm")}</div></div>
+      ${S.review_items.length ? `<div class="bar" style="margin-bottom:12px"><i style="width:${reviewDone / S.review_items.length * 100}%"></i></div>
+      <div class="review">${S.review_items.map(r => `<div class="ri"><label for="rv${r.id}"><input type="checkbox" id="rv${r.id}" data-rev="${r.id}" ${r.checked ? "checked" : ""}>${esc(r.title)}</label>${acts("review", r.id, r.title)}</div>`).join("")}</div>` : `<p class="muted">Noch keine Checkliste.</p>`}
+    </div>
+  </div>`;
+}
+
+const QN = {star:"Star", cow:"Cash Cow", qm:"Question Mark", dog:"Poor Dog"};
+const quad = (it, mid) => it.rel_share >= 1 ? (it.growth >= mid ? "star" : "cow") : (it.growth >= mid ? "qm" : "dog");
+function bcgSvg(set, items){
+  const W = 640, H = 460, L = 60, R = 20, T = 24, B = 54, w = W - L - R, h = H - T - B, mid = set.growth_mid;
+  const gs = items.map(i => i.growth);
+  const gMin = Math.min(-2, Math.floor((Math.min(...gs, 0) - 2) / 4) * 4), gMax = Math.max(16, Math.ceil((Math.max(...gs, mid) + 2) / 4) * 4);
+  const clamp = rs => Math.max(0.1, Math.min(10, rs));
+  const x = rs => L + (1 - Math.log10(clamp(rs))) / 2 * w, y = g => T + (gMax - g) / (gMax - gMin) * h;
+  const mx = x(1), my = y(mid), maxR = Math.max(...items.map(i => i.revenue || 0), 1);
+  let s = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="BCG-Matrix ${esc(set.title)}">
+    <rect x="${L}" y="${T}" width="${w}" height="${h}" fill="var(--surface)" stroke="var(--line)"/>
+    <rect x="${L}" y="${T}" width="${mx-L}" height="${my-T}" fill="var(--accent)" opacity=".05"/><rect x="${mx}" y="${T}" width="${L+w-mx}" height="${my-T}" fill="var(--gold)" opacity=".07"/>
+    <rect x="${L}" y="${my}" width="${mx-L}" height="${T+h-my}" fill="var(--good)" opacity=".06"/><rect x="${mx}" y="${my}" width="${L+w-mx}" height="${T+h-my}" fill="var(--bad)" opacity=".05"/>`;
+  for (let g = gMin; g <= gMax; g += 4) s += `<line x1="${L}" x2="${L+w}" y1="${y(g)}" y2="${y(g)}" stroke="var(--line)" stroke-dasharray="2 4"/><text x="${L-8}" y="${y(g)+4}" text-anchor="end" font-size="11">${g} %</text>`;
+  [10,3,1,0.3,0.1].forEach(r => s += `<text x="${x(r)}" y="${T+h+18}" text-anchor="middle" font-size="11">${fmt(r)}×</text>`);
+  s += `<line x1="${mx}" x2="${mx}" y1="${T}" y2="${T+h}" stroke="var(--line-strong)" stroke-width="1.5"/><line x1="${L}" x2="${L+w}" y1="${my}" y2="${my}" stroke="var(--line-strong)" stroke-width="1.5"/>
+    <text class="quad-label" x="${L+10}" y="${T+20}">★ Stars</text><text class="quad-label" x="${L+w-10}" y="${T+20}" text-anchor="end">? Question Marks</text>
+    <text class="quad-label" x="${L+10}" y="${T+h-10}">Cash Cows</text><text class="quad-label" x="${L+w-10}" y="${T+h-10}" text-anchor="end">Poor Dogs</text>
+    <text x="${L+w/2}" y="${H-10}" text-anchor="middle" font-size="11.5">Relativer Marktanteil (ggü. stärkstem Wettbewerber, log. Skala)</text>
+    <text x="16" y="${T+h/2}" text-anchor="middle" font-size="11.5" transform="rotate(-90 16 ${T+h/2})">Marktwachstum p. a.</text>`;
+  items.forEach(it => {
+    const q = quad(it, mid), rad = 12 + Math.sqrt((it.revenue || 0) / maxR) * 30, cx = x(it.rel_share), cy = y(it.growth);
+    const anchor = (cx < mx || cx > L + w - 110) ? "end" : "start", lx = anchor === "end" ? cx - rad - 6 : cx + rad + 6;
+    s += `<g class="bubble q-${q}${UI.bcgSel === it.id ? " sel" : ""}" data-bub="${it.id}" tabindex="0" role="button" aria-label="${esc(it.name)}">
+      <circle cx="${cx}" cy="${cy}" r="${rad}" fill="var(--q)" fill-opacity=".22" stroke="var(--q)"/>
+      ${it.revenue != null ? `<text x="${cx}" y="${cy+4}" text-anchor="middle" font-size="11" style="font-family:var(--f-mono)">${fmt(it.revenue,1)}</text>` : ""}
+      <text x="${lx}" y="${cy+4}" text-anchor="${anchor}">${esc(it.name)}</text></g>`;
+  });
+  return s + "</svg>";
+}
+function viewPortfolio(){
+  const sets = S.bcg_sets;
+  if (!sets.find(x => x.id === UI.bcg)) UI.bcg = sets[0]?.id ?? null;
+  const set = sets.find(x => x.id === UI.bcg), items = set ? (IX.bcg.get(set.id) || []) : [];
+  const sel = items.find(i => i.id === UI.bcgSel);
+  return header("Portfolio-Steuerung", "BCG-Matrix", "Wo investieren, wo melken, wo restrukturieren? Grundlage für Wachstums- und Kostensenkungsentscheidungen.", "BCG · Growth-Share-Matrix", addBtn("Matrix anlegen","bcgset")) + `<div class="view">
+  ${!set ? empty("Lege deine erste BCG-Matrix an", "Ordne zum Beispiel deine Leistungsbereiche (Search, Assessment, Leadership Development, Interim) oder die Branchen deiner Klienten ein. Jedes Segment braucht relativen Marktanteil und Marktwachstum, optional den Umsatz als Bubble-Größe.", addBtn("Matrix anlegen","bcgset")) : `
+    <div class="row" style="justify-content:space-between">
+      <div class="seg">${sets.map(x => `<button type="button" data-bcg="${x.id}" class="${x.id === set.id ? "on" : ""}">${esc(x.title)}</button>`).join("")}</div>
+      <div class="legend"><span class="q-star"><i></i>Star</span><span class="q-cow"><i></i>Cash Cow</span><span class="q-qm"><i></i>Question Mark</span><span class="q-dog"><i></i>Poor Dog</span></div>
+    </div>
+    <div class="bcg-wrap">
+      <div class="panel bcg"><div class="panel-h"><div><h2>${esc(set.title)}</h2><span class="muted small">${esc(set.subtitle)}${set.subtitle ? " · " : ""}Wachstumsschwelle ${fmt(set.growth_mid)} %</span></div><div class="row">${addBtn(`${ICON.plus} Segment`, "bcgitem", {set_id:set.id}, "ghost sm")}${acts("bcgset", set.id, set.title)}</div></div>
+        ${items.length ? bcgSvg(set, items) : `<p class="hint">Noch keine Segmente. Lege das erste Segment an, dann erscheint es als Bubble in der Matrix.</p>`}</div>
+      <div class="panel"><div class="panel-h"><h2>Normstrategien</h2><span class="muted small">Bubble oder Zeile anklicken</span></div>
+        ${sel ? `<div style="padding:12px;border-radius:10px;background:var(--surface-2);margin-bottom:14px"><div class="row" style="justify-content:space-between;flex-wrap:nowrap"><b>${esc(sel.name)}</b><span class="row"><span class="qtag q-${quad(sel, set.growth_mid)}">${QN[quad(sel, set.growth_mid)]}</span>${acts("bcgitem", sel.id, sel.name)}</span></div>
+          <div class="num muted small" style="margin:4px 0 8px">Umsatz ${fmt(sel.revenue)} · rel. Anteil ${fmt(sel.rel_share)}× · Wachstum ${fmt(sel.growth)} %</div><p>${esc(sel.strategy) || `<span class="muted">Noch keine Strategie notiert.</span>`}</p></div>` : ""}
+        ${items.length ? `<div class="tbl"><table><thead><tr><th>Segment</th><th>Quadrant</th><th class="r">Umsatz</th><th class="r">Wachst.</th></tr></thead><tbody>
+        ${items.map(it => `<tr data-bub="${it.id}" class="${UI.bcgSel === it.id ? "sel" : ""}"><td>${esc(it.name)}</td><td><span class="qtag q-${quad(it, set.growth_mid)}">${QN[quad(it, set.growth_mid)]}</span></td><td class="r num">${fmt(it.revenue)}</td><td class="r num nowrap">${fmt(it.growth)} %</td></tr>`).join("")}
+        <tr><td style="font-weight:600">Gesamt</td><td></td><td class="r num" style="font-weight:600">${fmt(items.reduce((a,i) => a + (i.revenue || 0), 0))}</td><td></td></tr></tbody></table></div>` : ""}
+      </div>
+    </div>`}
+    <div class="grid g4">
+      <div class="panel q-star"><span class="qtag">Stars</span><p class="small" style="margin-top:8px">Investieren, um die Position zu halten. Wachstum finanziert sich noch nicht selbst.</p></div>
+      <div class="panel q-cow"><span class="qtag">Cash Cows</span><p class="small" style="margin-top:8px">Effizienz und Preis sichern. Liefern den Cashflow für Stars und Question Marks.</p></div>
+      <div class="panel q-qm"><span class="qtag">Question Marks</span><p class="small" style="margin-top:8px">Selektiv entscheiden: gezielt ausbauen oder nicht weiter verfolgen.</p></div>
+      <div class="panel q-dog"><span class="qtag">Poor Dogs</span><p class="small" style="margin-top:8px">Restrukturieren oder abgeben. Typische Kandidaten im Kostensenkungsprogramm.</p></div>
+    </div>
+  </div>`;
+}
+
+function viewTree(){
+  const trees = S.trees;
+  if (!trees.find(t => t.id === UI.tree)) { UI.tree = trees[0]?.id ?? null; UI.node = null; }
+  const T = trees.find(t => t.id === UI.tree);
+  if (!T) return header("Problemstrukturierung", "Issue Trees", "Schlüsselfrage zerlegen, bis jedes Blatt eine prüfbare Hypothese mit Owner und Workstream ist.", "McKinsey · Issue Tree / MECE", addBtn("Baum anlegen","tree")) +
+    `<div class="view">${empty("Lege deinen ersten Issue Tree an", "Beginne mit einer präzisen Schlüsselfrage, zum Beispiel „Wie senken wir die Kosten um 1,8 Mio € bis Ende 2027?“. Dann zerlegst du sie in 2 bis 4 Äste, die sich nicht überschneiden und zusammen vollständig sind (MECE), und wiederholst das, bis jedes Blatt prüfbar ist.", addBtn("Baum anlegen","tree"))}</div>`;
+  const nodes = IX.nodes.get(T.id) || [], kids = new Map();
+  nodes.forEach(n => { if (!kids.has(n.parent_id)) kids.set(n.parent_id, []); kids.get(n.parent_id).push(n); });
+  const root = (kids.get(null) || [])[0];
+  if (UI.node == null || !nodes.find(n => n.id === UI.node)) UI.node = (kids.get(root?.id) || []).length ? null : root?.id ?? null;
+  const leaves = nodes.filter(n => n !== root && !kids.has(n.id));
+  const cnt = s => leaves.filter(l => l.status === s).length;
+  const stTxt = {ok:"bestätigt", test:"in Prüfung", no:"verworfen", open:"offen", "":""};
+  const branch = (n, lvl) => { const ch = kids.get(n.id) || [], leaf = !ch.length && lvl > 0;
+    const cls = ["node", lvl === 0 ? "root" : "", lvl === 1 ? "lvl1" : "", leaf ? "leaf st-" + (n.status || "open") : "", UI.node === n.id ? "sel" : ""].join(" ");
+    return `<div class="branch"><button type="button" class="${cls}" data-node="${n.id}"><span class="n-t">${esc(n.title)}</span><span class="n-meta"><span class="num">${esc(n.metric)}</span>${leaf ? `<span>${stTxt[n.status || "open"] || "offen"}</span>` : ""}</span></button>${ch.length ? `<div class="children">${ch.map(c => branch(c, lvl + 1)).join("")}</div>` : ""}</div>`; };
+  const sel = nodes.find(n => n.id === UI.node), selKids = sel ? (kids.get(sel.id) || []) : [];
+  const stP = {ok:"good", test:"warn", no:"bad", open:"neutral"};
+  return header("Problemstrukturierung", "Issue Trees", "Schlüsselfrage zerlegen, bis jedes Blatt eine prüfbare Hypothese mit Owner und Workstream ist.", "McKinsey · Issue Tree / MECE", addBtn("Baum anlegen","tree")) + `
+  <div class="view">
+    <div class="seg">${trees.map(t => `<button type="button" data-tree="${t.id}" class="${t.id === T.id ? "on" : ""}">${esc(t.question.length > 48 ? t.question.slice(0,46) + "…" : t.question)}</button>`).join("")}</div>
+    <div class="panel">
+      <div class="panel-h"><div><div class="eyebrow">${esc(T.kind || "Issue Tree")}</div><h2 style="margin-top:2px">${esc(T.question)}</h2></div><div class="row"><span class="muted num small">${esc(T.gap)}</span>${acts("tree", T.id, T.question)}</div></div>
+      <div class="mece" style="margin-bottom:12px"><span>Blätter <b>${leaves.length}</b></span><span style="color:var(--good)">bestätigt <b>${cnt("ok")}</b></span><span style="color:var(--warn)">in Prüfung <b>${cnt("test")}</b></span><span style="color:var(--bad)">verworfen <b>${cnt("no")}</b></span><span>offen <b>${leaves.length - cnt("ok") - cnt("test") - cnt("no")}</b></span><span>MECE-Prüfung: Überschneiden sich Äste einer Ebene? Fehlt ein Ast?</span></div>
+      ${root ? `<div class="tree-scroll"><div class="tree">${branch(root, 0)}</div></div>` : `<p class="muted">Ursprungsknoten fehlt.</p>`}
+      ${root && !(kids.get(root.id) || []).length ? `<p class="hint" style="margin-top:10px">Nächster Schritt: Der Ursprungsknoten ist ausgewählt. Füge rechts 2 bis 4 Unterpunkte hinzu, die zusammen die Frage vollständig beantworten.</p>` : ""}
+    </div>
+    <div class="grid g2">
+      <div class="panel detail"><div class="panel-h"><h2>${sel ? esc(sel.title) : "Knoten auswählen"}</h2>${sel && sel.status ? pill(stP[sel.status], stTxt[sel.status]) : ""}</div>
+        ${sel ? `${sel.hypothesis || sel.analysis || sel.workstream || sel.owner || sel.metric ? `<dl>${sel.metric ? `<dt>Hebel</dt><dd class="num">${esc(sel.metric)}</dd>` : ""}${sel.hypothesis ? `<dt>Hypothese</dt><dd>${esc(sel.hypothesis)}</dd>` : ""}${sel.analysis ? `<dt>Analyse / Evidenz</dt><dd>${esc(sel.analysis)}</dd>` : ""}${sel.workstream ? `<dt>Workstream</dt><dd>${esc(sel.workstream)}</dd>` : ""}${sel.owner ? `<dt>Owner</dt><dd>${esc(sel.owner)}</dd>` : ""}</dl>`
+          : `<p class="muted">${selKids.length ? `Zwischenebene mit ${selKids.length} Ästen.` : "Noch keine Details. Für Blätter: Hypothese, Status, Workstream und Owner ergänzen."}</p>`}
+          <div class="row" style="margin-top:14px">${addBtn(`${ICON.plus} Unterpunkt`, "node", {tree_id:T.id, parent_id:sel.id, sort:selKids.length}, "primary sm")}
+            ${btn("Bearbeiten", `data-edit="node" data-id="${sel.id}"`, "ghost sm")}${sel.parent_id != null ? btn("Löschen", `data-del="tree_nodes" data-id="${sel.id}" data-name="${esc(sel.title)}${selKids.length ? " (mit allen Unterpunkten)" : ""}"`, "danger sm") : ""}
+            ${!selKids.length && sel.parent_id != null ? btn("Als GTD-Projekt anlegen", `data-mkproj="${sel.id}"`, "ghost sm") : ""}</div>`
+          : `<p class="muted">Klicke einen Knoten im Baum an, um Hypothese, Evidenz und Owner zu sehen und Unterpunkte anzulegen.</p>`}
+      </div>
+      <div class="panel"><div class="panel-h"><h2>Vom Baum zum Workstream</h2></div>
+        ${leaves.length ? `<div class="tbl"><table><thead><tr><th>Blatt</th><th>Workstream</th><th>Owner</th><th class="r">Hebel</th></tr></thead><tbody>
+        ${leaves.filter(l => l.status !== "no").map(l => `<tr data-node="${l.id}" class="${UI.node === l.id ? "sel" : ""}"><td>${esc(l.title)}</td><td class="muted">${esc(l.workstream)}</td><td class="muted">${esc(l.owner)}</td><td class="r num nowrap">${esc(l.metric)}</td></tr>`).join("")}
+        </tbody></table></div>` : `<p class="muted">Sobald der Baum Blätter hat, erscheinen sie hier mit Workstream und Owner.</p>`}</div>
+    </div>
+  </div>`;
+}
+
+const barLegend = () => `<div class="legend" style="margin-top:12px"><span><i style="--q:var(--accent)"></i>realisiert</span><span><i style="--q:var(--accent-soft);border:1px solid var(--accent)"></i>identifiziert</span><span><i style="--q:var(--ink);border-radius:1px;width:2px"></i>Ziel</span></div>`;
+function wsBars(p, ws){
+  const max = Math.max(...ws.map(w => Math.max(w.target || 0, w.identified || 0, w.realized || 0)), 1) * 1.08;
+  return ws.map(w => `<div class="ws-row"><div style="min-width:0"><span class="num muted">${esc(w.code)}</span> ${esc(w.name)}</div>
+    <div class="stack" title="Ziel ${fmt(w.target)}, identifiziert ${fmt(w.identified)}, realisiert ${fmt(w.realized)} ${esc(p.unit)}"><i class="ident" style="width:${(w.identified||0)/max*100}%"></i><i class="real" style="width:max(0px, calc(${(w.realized||0)/max*100}% - 3px))"></i>${w.target != null ? `<span class="target" style="left:${w.target/max*100}%"></span>` : ""}</div>
+    <div class="num r small">${fmt(w.realized)} / ${fmt(w.target)} ${esc(p.unit)}</div></div>`).join("");
+}
+function viewProgramme(){
+  return header("Transformation", "Programme & Workstreams", "Kostensenkung und Performance Improvement, abgeleitet aus Issue Tree und BCG-Portfolio, verankert in den OKRs.", "Workstream-Steuerung", addBtn("Programm anlegen","program")) + `<div class="view">
+  ${S.programs.length ? S.programs.map(p => { const ws = IX.ws.get(p.id) || [], ms = IX.ms.get(p.id) || [], sum = k => ws.reduce((a,w) => a + (w[k] || 0), 0), wsForm = p.kind === "savings" ? "ws_savings" : "ws_pip";
+    const pct = k => sum("target") ? ` · ${Math.round(sum(k) / sum("target") * 100)} %` : "";
+    return `<div class="panel">
+      <div class="panel-h"><div><div class="eyebrow">${esc(p.label || (p.kind === "savings" ? "Kostensenkungsprogramm" : "Performance Improvement Programm"))}${p.sponsor ? " · Sponsor " + esc(p.sponsor) : ""}</div><h2 style="margin-top:2px">${esc(p.name)}</h2>${p.goal ? `<p class="muted" style="margin-top:2px">${esc(p.goal)}</p>` : ""}</div>
+        <div class="row">${p.okr ? `<a class="chip" href="#okr">OKR ${esc(p.okr)}</a>` : ""}${acts("program", p.id, p.name)}</div></div>
+      ${p.kind === "savings" && ws.length ? `<div class="grid g3" style="margin-bottom:18px">
+        <div class="stat"><span class="eyebrow">Ziel</span><span class="v">${fmt(sum("target"))}<small> ${esc(p.unit)}</small></span></div>
+        <div class="stat"><span class="eyebrow">Identifiziert</span><span class="v">${fmt(sum("identified"))}<small> ${esc(p.unit)}${pct("identified")}</small></span></div>
+        <div class="stat"><span class="eyebrow">Realisiert (Run-Rate)</span><span class="v">${fmt(sum("realized"))}<small> ${esc(p.unit)}${pct("realized")}</small></span></div></div>
+        <div class="ws-bars">${wsBars(p, ws)}</div>${barLegend()}` : ""}
+      ${ws.length ? `<div class="tbl" style="margin-top:16px"><table><thead><tr>${p.kind === "savings"
+          ? `<th>WS</th><th>Workstream</th><th>Owner</th><th class="r">Ziel</th><th class="r">Ident.</th><th class="r">Real.</th><th>Nächster Schritt</th><th>Status</th><th></th>`
+          : `<th>ID</th><th>Hebel</th><th>Owner</th><th>Messgröße</th><th class="r">Baseline</th><th class="r">Aktuell</th><th class="r">Ziel</th><th>Status</th><th></th>`}</tr></thead><tbody>
+        ${ws.map(w => p.kind === "savings"
+          ? `<tr><td class="num">${esc(w.code)}</td><td style="font-weight:600">${esc(w.name)}</td><td class="muted">${esc(w.owner)}</td><td class="r num">${fmt(w.target)}</td><td class="r num">${fmt(w.identified)}</td><td class="r num">${fmt(w.realized)}</td><td>${esc(w.next_step)}</td><td>${w.status ? pill(w.status) : ""}</td><td>${acts(wsForm, w.id, w.name)}</td></tr>`
+          : `<tr><td class="num">${esc(w.code)}</td><td style="font-weight:600">${esc(w.name)}</td><td class="muted">${esc(w.owner)}</td><td class="muted">${esc(w.metric)}</td><td class="r num">${esc(w.baseline)}</td><td class="r num" style="font-weight:600">${esc(w.current)}</td><td class="r num">${esc(w.target_text)}</td><td>${w.status ? pill(w.status) : ""}</td><td>${acts(wsForm, w.id, w.name)}</td></tr>`).join("")}
+      </tbody></table></div>` : `<p class="hint">Noch keine ${p.kind === "savings" ? "Workstreams. Lege für jeden Kostenhebel einen Workstream mit Ziel, identifizierter und realisierter Einsparung an." : "Hebel. Lege für jeden Hebel Messgröße, Baseline, aktuellen Wert und Ziel an."}</p>`}
+      <div class="row" style="margin-top:12px">${addBtn(`${ICON.plus} ${p.kind === "savings" ? "Workstream" : "Hebel"}`, wsForm, {program_id:p.id, sort:ws.length}, "ghost sm")}${addBtn(`${ICON.plus} Meilenstein`, "milestone", {program_id:p.id, sort:ms.length}, "ghost sm")}</div>
+      ${ms.length ? `<h3 style="margin:20px 0 12px">Meilensteine <span class="muted small">(anklicken zum Bearbeiten)</span></h3><div class="mile">${ms.map(m => `<button type="button" class="${m.state}" data-edit="milestone" data-id="${m.id}"><b>${esc(m.date_label)}</b>${esc(m.title)}</button>`).join("")}</div>` : ""}
+    </div>`; }).join("")
+  : empty("Lege dein erstes Programm an", "Ein Kostensenkungsprogramm bündelt Workstreams mit Einsparzielen, ein Performance Improvement Programm bündelt Hebel mit Kennzahlen. Die Workstreams leitest du am besten aus den Blättern eines Issue Trees ab.", addBtn("Programm anlegen","program"))}</div>`;
+}
+
+/* ====================================================== Router & Ereignisse */
+const VIEWS = {start:viewStart, cockpit:viewCockpit, okr:viewOKR, kpi:viewKPI, gtd:viewGTD, portfolio:viewPortfolio, baum:viewTree, programme:viewProgramme};
+const current = () => { const h = location.hash.slice(1); return VIEWS[h] ? h : (S && isEmpty() ? "start" : "cockpit"); };
+function render(keepScroll){
+  if (!S) return;
+  const v = current(), y = window.scrollY, focusId = document.activeElement?.id;
+  $("#main").innerHTML = VIEWS[v]();
+  if (v === "start" && window.innerWidth < 1000) { const g = $("#startGrid"); if (g) g.style.gridTemplateColumns = "1fr"; }
+  document.querySelectorAll("#nav a").forEach(a => a.classList.toggle("on", a.dataset.v === v));
+  const red = S.kpis.filter(k => k.status === "bad").length, inbox = S.gtd_items.filter(i => i.list === "inbox").length;
+  $("#tagKpi").textContent = red ? red + " rot" : ""; $("#tagGtd").textContent = inbox ? inbox + " neu" : "";
+  $("#tagOkr").textContent = S.settings.cycle_name || "";
+  if (keepScroll) window.scrollTo(0, y);
+  if (focusId === "captureInput") $("#captureInput")?.focus();
+}
+window.addEventListener("hashchange", () => { render(false); window.scrollTo(0, 0); });
+window.addEventListener("resize", () => { if (current() === "start") render(true); });
+
+document.addEventListener("click", async e => {
+  const t = e.target.closest("[data-add],[data-edit],[data-del],[data-go],[data-done],[data-clar],[data-ctx],[data-kpif],[data-bcg],[data-bub],[data-tree],[data-node],[data-sample],[data-reset],[data-review-reset],[data-review-defaults],[data-activate],[data-mkproj]");
+  if (!t || !S) return;
+  const d = t.dataset, id = d.id ? Number(d.id) : null;
+  if (d.go && !d.add) { location.hash = d.go; return; }
+  if (d.add) { if (d.go && current() !== d.go) location.hash = d.go; openForm(d.add, {defs: JSON.parse(d.def || "{}")}); return; }
+  if (d.edit) { const res = FORMS[d.edit].res, row = S[res].find(r => r.id === id); if (row) openForm(d.edit, {row}); return; }
+  if (d.del) {
+    if (await confirmBox("Wirklich löschen?", `„${d.name}“ wird gelöscht.${d.del === "objectives" ? " Zugehörige Key Results werden mitgelöscht." : d.del === "kpis" ? " Alle Messwerte werden mitgelöscht." : d.del === "programs" ? " Alle Workstreams und Meilensteine werden mitgelöscht." : d.del === "trees" ? " Alle Knoten werden mitgelöscht." : d.del === "bcg_sets" ? " Alle Segmente werden mitgelöscht." : ""}`))
+      run(api("DELETE", `/api/${d.del}/${id}`), "Gelöscht.").catch(() => {});
+    return;
+  }
+  if (d.done) { const it = S.gtd_items.find(i => i.id === Number(d.done)); run(api("PATCH", `/api/gtd_items/${it.id}`, {done: !it.done}), it.done ? "Wieder geöffnet." : "Erledigt. Hat das Projekt noch eine nächste Aktion?").catch(() => {}); return; }
+  if (d.clar) {
+    const it = S.gtd_items.find(i => i.id === id);
+    if (["next","project","waiting"].includes(d.clar)) { openForm("clarify_" + d.clar, {ctx: it}); return; }
+    const msg = {done:"Mit der 2-Minuten-Regel erledigt.", someday:"Nach Irgendwann/Vielleicht verschoben.", reference:"Als Referenz abgelegt.", trash:"Gelöscht."}[d.clar];
+    run(api("POST", `/api/gtd_items/${id}/clarify`, {to: d.clar}), msg).catch(() => {}); return;
+  }
+  if (d.activate) { run(api("PATCH", `/api/gtd_items/${d.activate}`, {list:"inbox"}), "Zurück in der Inbox.").catch(() => {}); return; }
+  if (d.mkproj) { const n = S.tree_nodes.find(x => x.id === Number(d.mkproj)); run(api("POST", "/api/gtd_projects", {title:n.title, outcome:n.hypothesis, link:n.workstream, status:"neutral"}), "GTD-Projekt angelegt. Jetzt eine nächste Aktion festlegen.").catch(() => {}); return; }
+  if (d.sample != null) {
+    if (!isEmpty() && !(await confirmBox("Beispieldaten laden?", "Alle vorhandenen Einträge werden durch Beispieldaten ersetzt. Firmenname und Claim bleiben erhalten."))) return;
+    run(api("POST", "/api/sample-data", {replace:true}), "Beispieldaten geladen.").then(() => { location.hash = "cockpit"; }).catch(() => {}); return;
+  }
+  if (d.reset != null) { if (await confirmBox("Alles löschen?", "Alle Daten und Einstellungen werden unwiderruflich gelöscht. Exportiere vorher, wenn du sie behalten willst.")) run(api("POST", "/api/reset"), "Alle Daten gelöscht.").catch(() => {}); return; }
+  if (d.reviewReset != null) { run(api("POST", "/api/review_items/reset"), "Neue Woche, neue Checkliste.").catch(() => {}); return; }
+  if (d.reviewDefaults != null) { run(api("POST", "/api/review_items/defaults"), "Standard-Checkliste eingefügt.").catch(() => {}); return; }
+  if (d.ctx) { UI.ctx = d.ctx; }
+  else if (d.kpif) { UI.kpiFilter = d.kpif; }
+  else if (d.bcg) { UI.bcg = Number(d.bcg); UI.bcgSel = null; }
+  else if (d.bub) { UI.bcgSel = Number(d.bub); }
+  else if (d.tree) { UI.tree = Number(d.tree); UI.node = null; }
+  else if (d.node) { UI.node = Number(d.node); }
+  render(true);
+});
+document.addEventListener("keydown", e => { const b = e.target.closest?.("g[data-bub]"); if (b && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); UI.bcgSel = Number(b.dataset.bub); render(true); } });
+document.addEventListener("change", e => { const r = e.target.dataset?.rev; if (r) run(api("PATCH", `/api/review_items/${r}`, {checked: e.target.checked})).then(() => { if (S.review_items.length && S.review_items.every(x => x.checked)) toast("Weekly Review abgeschlossen. Dein System ist wieder vertrauenswürdig."); }).catch(() => {}); });
+document.addEventListener("toggle", e => { const k = e.target.dataset?.kpiopen; if (k) e.target.open ? UI.kpiOpen.add(Number(k)) : UI.kpiOpen.delete(Number(k)); }, true);
+document.addEventListener("submit", e => {
+  if (e.target.id !== "capture") return;
+  e.preventDefault(); const inp = $("#captureInput"), v = inp.value.trim(); if (!v) return;
+  run(api("POST", "/api/gtd_items", {list:"inbox", title:v, note:"Erfasst am " + new Date().toLocaleDateString("de-DE")}), "In der Inbox.").then(() => $("#captureInput")?.focus()).catch(() => {});
+});
+reload();
+</script>
+</body>
+</html>

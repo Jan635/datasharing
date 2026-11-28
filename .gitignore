@@ -1,0 +1,3 @@
+cockpit/*.db
+cockpit/*.db-journal
+__pycache__/
