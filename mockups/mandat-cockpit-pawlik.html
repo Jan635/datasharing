@@ -1,0 +1,769 @@
+<title>PAWLIK Mandat Cockpit</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;600;700&family=Roboto+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: PAWLIK CI (Navy #0C2946, Aqua #E8F5F7/#B1DDE4, Akzent Orange #EE7711, Roboto) · helle Navigationsleiste links + Arbeitsfläche */
+:root{
+  --bg:#F7FCFC; --surface:#FFFFFF; --surface-2:#E8F5F7; --ink:#0C2946; --muted:#4A6378; --line:#D1EAEE; --line-strong:#9CC6CF;
+  --accent:#233060; --accent-ink:#FFFFFF; --accent-soft:#D1EAEE; --gold:#EE7711; --gold-soft:#FDE8D4;
+  --good:#1F7A57; --good-soft:#D6F3EA; --warn:#B8620C; --warn-soft:#FCEBD9; --bad:#B3303A; --bad-soft:#F8DDE0;
+  --rail:#E8F5F7; --rail-ink:#0C2946; --rail-muted:#4A6378; --rail-hover:rgba(12,41,70,.06); --rail-on:#FFFFFF; --logo-filter:none;
+  --f-display:"Roboto", "Helvetica Neue", Arial, sans-serif;
+  --f-body:"Roboto", "Helvetica Neue", Arial, sans-serif;
+  --f-mono:"Roboto Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){
+  --bg:#081A2D; --surface:#0F2440; --surface-2:#15304F; --ink:#E8F5F7; --muted:#9DB8C6; --line:#1E3A5A; --line-strong:#3E5F80;
+  --accent:#B1DDE4; --accent-ink:#0C2946; --accent-soft:#1A3D5C; --gold:#F28A33; --gold-soft:#3D2A18;
+  --good:#5CC79A; --good-soft:#123A2E; --warn:#F0A250; --warn-soft:#3A2714; --bad:#EE7C84; --bad-soft:#3D1C24;
+  --rail:#06142A; --rail-ink:#D1EAEE; --rail-muted:#8AA6B8; --rail-hover:rgba(255,255,255,.06); --rail-on:#15304F; --logo-filter:brightness(0) invert(1); color-scheme:dark }}
+:root[data-theme="dark"]{
+  --bg:#081A2D; --surface:#0F2440; --surface-2:#15304F; --ink:#E8F5F7; --muted:#9DB8C6; --line:#1E3A5A; --line-strong:#3E5F80;
+  --accent:#B1DDE4; --accent-ink:#0C2946; --accent-soft:#1A3D5C; --gold:#F28A33; --gold-soft:#3D2A18;
+  --good:#5CC79A; --good-soft:#123A2E; --warn:#F0A250; --warn-soft:#3A2714; --bad:#EE7C84; --bad-soft:#3D1C24;
+  --rail:#06142A; --rail-ink:#D1EAEE; --rail-muted:#8AA6B8; --rail-hover:rgba(255,255,255,.06); --rail-on:#15304F; --logo-filter:brightness(0) invert(1); color-scheme:dark }
+
+*{box-sizing:border-box}
+html,body{height:100%}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:14px;line-height:1.5}
+h1,h2,h3,h4{font-family:var(--f-display);margin:0;text-wrap:balance;letter-spacing:-.01em}
+h1{font-size:28px;font-weight:600}
+h2{font-size:18px;font-weight:600}
+h3{font-size:15px;font-weight:600}
+p{margin:0}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,a:focus-visible,[tabindex]:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+a{color:var(--accent)}
+.num{font-family:var(--f-mono);font-variant-numeric:tabular-nums}
+.muted{color:var(--muted)}
+.eyebrow{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:600}
+
+.app{display:grid;grid-template-columns:232px 1fr;min-height:100%}
+.rail{background:var(--rail);border-right:1px solid var(--line);color:var(--rail-ink);padding:22px 14px;position:sticky;top:0;height:100vh;display:flex;flex-direction:column;gap:22px;overflow-y:auto}
+.brand{display:flex;gap:10px;align-items:center;padding:0 6px}
+.brand-mark{width:34px;height:34px;border-radius:8px;background:var(--gold);color:#13242B;display:grid;place-items:center;font-family:var(--f-display);font-weight:600;font-size:15px}
+.brand{flex-direction:column;align-items:flex-start;gap:6px}.brand img{width:180px;height:auto;filter:var(--logo-filter)}.brand b{display:none}
+.brand span{font-size:11px;color:var(--rail-muted);letter-spacing:.04em}
+.nav{display:flex;flex-direction:column;gap:2px}
+.nav-group{font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--rail-muted);padding:12px 10px 4px}
+.nav a{display:flex;align-items:center;gap:10px;padding:8px 12px;border-radius:30px;color:var(--rail-ink);text-decoration:none;font-weight:500}
+.nav a:hover{background:var(--rail-hover)}
+.nav a.on{background:var(--rail-on);color:var(--rail-ink);font-weight:600;box-shadow:0 1px 2px rgba(12,41,70,.08)}
+.nav a .tag{margin-left:auto;font-family:var(--f-mono);font-size:11px;color:var(--rail-muted)}
+.nav a.on .tag{color:var(--gold)}
+.nav svg{width:16px;height:16px;flex:none;stroke:currentColor;fill:none;stroke-width:1.7}
+.rail-foot{margin-top:auto;font-size:11px;color:var(--rail-muted);padding:0 8px;line-height:1.4}
+
+.main{min-width:0;padding-block:24px 60px;padding-left:max(28px, env(safe-area-inset-left, 0px));padding-right:max(28px, env(safe-area-inset-right, 0px))}
+.topbar{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:flex-end;justify-content:space-between;margin-bottom:22px}
+.topbar .sub{color:var(--muted);margin-top:4px}
+.mockflag{font-size:11px;border:1px dashed var(--line-strong);color:var(--muted);padding:4px 8px;border-radius:6px}
+.view{display:flex;flex-direction:column;gap:20px}
+.grid{display:grid;gap:16px}
+.g2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.g3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.g4{grid-template-columns:repeat(4,minmax(0,1fr))}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:15px;padding:18px;min-width:0}
+.panel-h{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-bottom:14px;flex-wrap:wrap}
+.method{display:inline-flex;align-items:center;gap:6px;font-size:11px;font-weight:600;color:var(--ink);background:var(--secondary-soft,var(--accent-soft));padding:3px 8px;border-radius:99px;letter-spacing:.02em}
+.intro{max-width:72ch;color:var(--muted)}
+
+.pill{display:inline-flex;align-items:center;gap:5px;font-size:11.5px;font-weight:600;padding:2px 8px;border-radius:99px;white-space:nowrap}
+.pill::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor}
+.p-good{color:var(--good);background:var(--good-soft)}
+.p-warn{color:var(--warn);background:var(--warn-soft)}
+.p-bad{color:var(--bad);background:var(--bad-soft)}
+.p-neutral{color:var(--muted);background:var(--surface-2)}
+.link-chip{font-size:11.5px;border:1px solid var(--line);background:var(--surface);color:var(--accent);padding:2px 10px;border-radius:30px;text-decoration:none;white-space:nowrap}
+.link-chip:hover{border-color:var(--accent)}
+
+.stat{display:flex;flex-direction:column;gap:4px}
+.stat .v{font-family:var(--f-display);font-size:28px;font-weight:600;font-variant-numeric:tabular-nums;line-height:1.1}
+.stat .v small{font-size:14px;font-weight:600;color:var(--muted)}
+.stat .d{font-size:12.5px;color:var(--muted)}
+
+.bar{height:8px;background:var(--surface-2);border-radius:99px;position:relative;overflow:visible}
+.bar > i{display:block;height:100%;border-radius:99px;background:var(--accent)}
+.bar .soll{position:absolute;top:-4px;bottom:-4px;width:2px;background:var(--ink);opacity:.55;border-radius:2px}
+
+.seg{display:inline-flex;background:var(--surface-2);border-radius:30px;padding:3px;gap:2px;flex-wrap:wrap}
+.seg button{border:0;background:transparent;padding:5px 11px;border-radius:30px;font-size:12.5px;font-weight:500;color:var(--muted)}
+.seg button.on{background:var(--surface);color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.08)}
+
+table{border-collapse:collapse;width:100%}
+th{font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);font-weight:600;text-align:left;padding:8px 10px;border-bottom:1px solid var(--line)}
+td{padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+tr:last-child td{border-bottom:0}
+.tbl{overflow-x:auto}
+.r{text-align:right}
+
+/* OKR */
+.okr{display:grid;grid-template-columns:64px 1fr;gap:16px;align-items:start}
+.okr + .okr{border-top:1px solid var(--line);padding-top:18px;margin-top:18px}
+.okr-ring{position:relative;width:64px;height:64px}
+.okr-ring b{position:absolute;inset:0;display:grid;place-items:center;font-family:var(--f-mono);font-size:13px}
+.kr{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(120px,1fr) 70px 92px;gap:14px;align-items:center;padding:9px 0;border-top:1px dashed var(--line)}
+.kr:first-of-type{border-top:0}
+.kr .k-t{font-size:13.5px}
+.kr .k-v{font-size:12px;color:var(--muted)}
+.conf{display:flex;gap:2px}
+.conf i{width:6px;height:14px;border-radius:2px;background:var(--surface-2)}
+.conf i.f{background:var(--gold)}
+
+/* KPI */
+.kpi{display:flex;flex-direction:column;gap:8px;border-left:3px solid var(--line-strong)}
+.kpi.s-good{border-left-color:var(--good)} .kpi.s-warn{border-left-color:var(--warn)} .kpi.s-bad{border-left-color:var(--bad)}
+.kpi .top{display:flex;justify-content:space-between;gap:8px;align-items:flex-start}
+.kpi .name{font-weight:600;font-size:13px}
+.kpi .val{font-family:var(--f-display);font-weight:600;font-size:24px;font-variant-numeric:tabular-nums}
+.kpi .val small{font-size:13px;color:var(--muted);font-weight:600}
+.kpi .foot{display:flex;justify-content:space-between;font-size:12px;color:var(--muted);gap:8px}
+.spark{width:100%;height:36px;display:block}
+
+/* GTD */
+.gtd-cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.35fr);gap:16px}
+.inbox-item{display:flex;flex-direction:column;gap:8px;padding:11px 0;border-top:1px solid var(--line)}
+.inbox-item:first-child{border-top:0}
+.clarify{display:flex;flex-wrap:wrap;gap:6px}
+.clarify button{font-size:11.5px;border:1px solid var(--line);background:var(--surface);padding:3px 10px;border-radius:30px}
+.clarify button:hover{border-color:var(--accent);color:var(--accent)}
+.action{display:grid;grid-template-columns:22px 1fr auto;gap:10px;align-items:start;padding:8px 0;border-top:1px solid var(--line)}
+.ctx-block + .ctx-block{margin-top:12px}
+.ctx-h{font-family:var(--f-mono);font-size:12px;color:var(--accent);font-weight:500;margin-bottom:2px}
+.check{width:18px;height:18px;border:1.5px solid var(--line-strong);border-radius:5px;background:var(--surface);display:grid;place-items:center;padding:0;margin-top:1px}
+.check.on{background:var(--accent);border-color:var(--accent)}
+.check.on::after{content:"";width:5px;height:9px;border:solid var(--accent-ink);border-width:0 2px 2px 0;transform:rotate(45deg) translate(-1px,-1px)}
+.done .a-t{text-decoration:line-through;color:var(--muted)}
+.a-meta{font-size:11.5px;color:var(--muted);display:flex;flex-wrap:wrap;gap:4px 10px;margin-top:2px}
+.energy{font-family:var(--f-mono);font-size:11px;color:var(--muted);white-space:nowrap}
+.proj{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 12px;padding:11px 0;border-top:1px solid var(--line)}
+.proj:first-child{border-top:0}
+.proj .na{font-size:12.5px;color:var(--muted)}
+.proj .na b{color:var(--ink);font-weight:500}
+.lists{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.mini-li{padding:8px 0;border-top:1px solid var(--line);font-size:13px}
+.mini-li:first-child{border-top:0}
+.review{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px 18px}
+.review label{display:flex;gap:8px;align-items:flex-start;padding:5px 0;font-size:13px;cursor:pointer}
+.review input{accent-color:var(--accent);margin-top:3px}
+.toast{position:fixed;bottom:calc(18px + env(safe-area-inset-bottom,0px));right:calc(18px + env(safe-area-inset-right,0px));background:var(--ink);color:var(--bg);padding:10px 14px;border-radius:8px;font-size:13px;opacity:0;transform:translateY(8px);transition:.2s;pointer-events:none;z-index:20}
+.toast.show{opacity:1;transform:none}
+
+/* BCG */
+.bcg-wrap{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:16px}
+.bcg svg{width:100%;height:auto;display:block}
+.bcg text{fill:var(--muted);font-family:var(--f-body)}
+.quad-label{font-family:var(--f-display)!important;font-weight:700;font-size:13px;fill:var(--ink)!important;opacity:.5}
+.bubble{cursor:pointer}
+.bubble circle{stroke-width:1.5;transition:.15s}
+.bubble:hover circle,.bubble.sel circle{stroke-width:3}
+.bubble text{fill:var(--ink)!important;font-size:11.5px;font-weight:600}
+.q-star{--q:var(--accent)} .q-cow{--q:var(--good)} .q-qm{--q:var(--gold)} .q-dog{--q:var(--bad)}
+.qtag{font-size:11px;font-weight:700;padding:2px 7px;border-radius:5px;color:var(--q);background:color-mix(in srgb,var(--q) 14%,transparent);white-space:nowrap}
+.legend{display:flex;flex-wrap:wrap;gap:12px;font-size:12px;color:var(--muted)}
+.legend span{display:flex;align-items:center;gap:6px}
+.legend i{width:10px;height:10px;border-radius:50%;background:var(--q)}
+
+/* Issue tree */
+.tree-scroll{overflow-x:auto;padding:6px 2px 10px}
+.tree{display:inline-flex;min-width:100%}
+.branch{display:flex;align-items:center}
+.children{display:flex;flex-direction:column;justify-content:center;margin-left:40px;position:relative}
+.children::before{content:"";position:absolute;left:-40px;top:50%;width:20px;border-top:1.5px solid var(--line-strong)}
+.children > .branch{position:relative;padding:5px 0}
+.children > .branch::before{content:"";position:absolute;left:-20px;top:50%;width:20px;border-top:1.5px solid var(--line-strong)}
+.children > .branch::after{content:"";position:absolute;left:-20px;top:0;bottom:0;border-left:1.5px solid var(--line-strong)}
+.children > .branch:first-child::after{top:50%}
+.children > .branch:last-child::after{bottom:50%}
+.children > .branch:only-child::after{display:none}
+.node{width:220px;flex:none;background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:9px 11px;text-align:left;display:flex;flex-direction:column;gap:5px;transition:border-color .15s, box-shadow .15s}
+.node:hover{border-color:var(--accent)}
+.node.sel{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+.node.root{background:var(--accent);color:var(--accent-ink);border-color:var(--accent);width:240px}
+.node.root .n-meta{color:var(--accent-ink);opacity:.8}
+.node.lvl1{background:var(--surface-2)}
+.node .n-t{font-size:12.5px;font-weight:600;line-height:1.35}
+.node .n-meta{display:flex;justify-content:space-between;gap:6px;font-size:11px;color:var(--muted);align-items:center}
+.node.leaf{border-left:3px solid var(--line-strong)}
+.node.st-ok{border-left-color:var(--good)} .node.st-test{border-left-color:var(--warn)} .node.st-no{border-left-color:var(--bad);opacity:.75} .node.st-open{border-left-color:var(--line-strong)}
+.detail dl{display:grid;grid-template-columns:120px 1fr;gap:8px 12px;margin:0;font-size:13px}
+.detail dt{color:var(--muted)}
+.detail dd{margin:0}
+.mece{display:flex;flex-wrap:wrap;gap:8px 16px;font-size:12px;color:var(--muted)}
+.mece b{color:var(--ink)}
+
+/* Programme */
+.ws-bars{display:flex;flex-direction:column;gap:12px}
+.ws-row{display:grid;grid-template-columns:minmax(0,220px) 1fr 96px;gap:12px;align-items:center;font-size:13px}
+.stack{position:relative;height:18px;background:var(--surface-2);border-radius:4px}
+.stack i{position:absolute;left:0;top:0;bottom:0;border-radius:4px}
+.stack .ident{background:var(--accent-soft);border:1px solid var(--accent)}
+.stack .real{background:var(--accent);top:4px;bottom:4px;left:3px}
+.stack .target{position:absolute;top:-4px;bottom:-4px;width:2px;background:var(--ink)}
+.mile{display:flex;gap:0;overflow-x:auto;padding-bottom:4px}
+.mile div{flex:1 0 120px;border-top:3px solid var(--line);padding:8px 10px 0 0;font-size:12px;position:relative}
+.mile div.done{border-top-color:var(--accent)}
+.mile div.now{border-top-color:var(--gold)}
+.mile div::before{content:"";position:absolute;top:-7px;left:0;width:11px;height:11px;border-radius:50%;background:var(--surface);border:2px solid var(--line-strong)}
+.mile div.done::before{background:var(--accent);border-color:var(--accent)}
+.mile div.now::before{background:var(--gold);border-color:var(--gold)}
+.mile b{display:block;font-family:var(--f-mono);font-weight:500;font-size:11px;color:var(--muted)}
+
+@media (max-width: 1180px){ .g4{grid-template-columns:repeat(2,minmax(0,1fr))} .bcg-wrap,.gtd-cols{grid-template-columns:1fr} .lists{grid-template-columns:1fr 1fr} .review{grid-template-columns:1fr 1fr} }
+@media (max-width: 860px){
+  .app{grid-template-columns:1fr}
+  .rail{position:sticky;top:env(safe-area-inset-top,0px);height:auto;flex-direction:row;align-items:center;padding:10px max(16px, env(safe-area-inset-right,0px)) 10px max(16px, env(safe-area-inset-left,0px));gap:14px;overflow-x:auto;z-index:5}
+  body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--rail)}
+  .brand span,.brand b,.nav-group,.rail-foot{display:none}
+  .nav{flex-direction:row}
+  .nav a{white-space:nowrap}
+  .nav a .tag{display:none}
+  .main{padding-left:max(16px, env(safe-area-inset-left,0px));padding-right:max(16px, env(safe-area-inset-right,0px))}
+  .g2,.g3{grid-template-columns:1fr}
+  .kr{grid-template-columns:1fr 1fr;gap:6px 12px}
+  .kr .k-t{grid-column:1/-1}
+  .ws-row{grid-template-columns:1fr 80px}
+  .ws-row .stack{grid-column:1/-1;grid-row:2}
+}
+@media (max-width: 520px){ .g4,.lists,.review{grid-template-columns:1fr} h1{font-size:22px} .okr{grid-template-columns:1fr} .detail dl{grid-template-columns:1fr} }
+@media (prefers-reduced-motion: reduce){ *{transition:none!important} }
+</style>
+
+<div class="app">
+  <aside class="rail">
+    <div class="brand">
+      <img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIGlkPSJFYmVuZV8xIiB2aWV3Qm94PSIwIDAgNzU5LjUgNTkuMyI+PGc+PHBhdGggZD0iTTE0LjEsMzQuNWgyMC42YzYuNSwwLDExLjctMS4yLDE1LjUtMy42LDMuOC0yLjQsNS42LTYuNSw1LjYtMTIuM3MtMS45LTkuOS01LjYtMTIuM2MtMy44LTIuNC04LjktMy42LTE1LjUtMy42SDIuN3Y1My44aDExLjV2LTIxLjloMFpNNDQsMTguNmMwLDIuNi0uOCw0LjMtMi40LDUuMi0xLjYuOS0zLjUsMS4zLTUuOCwxLjNIMTQuMXYtMTMuMWgyMS44YzIuMywwLDQuMi40LDUuOCwxLjMsMS42LjksMi40LDIuNiwyLjQsNS4yaDBaIiBmaWxsPSIjMjMzMDYwIj48L3BhdGg+PHBhdGggZD0iTTgzLjMsMTAuOWwtMTguOSwzOS44YzAsLjItMi44LDUuNi0yLjksNS44aDkuOWMuMS0uMiwyLjktNS44LDMtNi4xbDMuNy03LjNoMjVsMy45LDcuNmMwLC4yLDIuOSw1LjYsMi45LDUuOGgxMy4ybC0yMy42LTQ2LjJjLS4yLS40LTMuNy03LjQtMy44LTcuOGgtOC4zYy0uMy42LTMuNyw3LjctNCw4LjRoMFpNODEuMSwzNS41bDkuNi0xOSw4LjYsMTloLTE4LjJaIiBmaWxsPSIjMjMzMDYwIj48L3BhdGg+PHBhdGggZD0iTTEyOS43LDIuNWwyMSw1NGg5LjRjLjItLjYsMi45LTguMywzLjItOWwxMS4yLTI5LjZoLjJsMTEuOCwzMC4yYy4yLjUsMy4zLDgsMy40LDguNGg4LjdjLjItLjUsMy04LjEsMy4zLTguN0wyMTguOSwyLjVoLTExLjFsLTEzLjQsMzUuOWgtLjJsLTEzLjYtMzUuOWgtMTEuNGwtMTMuNCwzNS45aC0uMmwtMTAuOS0yOC40YzAsMC0zLTcuNC0zLTcuNWgtMTEuOVoiIGZpbGw9IiMyMzMwNjAiPjwvcGF0aD48cG9seWdvbiBwb2ludHM9IjIzOC40IDU2LjQgMjgzLjYgNTYuNCAyODMuNiA0NyAyNTAuNiA0NyAyNTAuNiAyLjUgMjM4LjkgMi41IDIzOC40IDU2LjQgMjM4LjQgNTYuNCIgZmlsbD0iIzIzMzA2MCI+PC9wb2x5Z29uPjxwYXRoIGQ9Ik0zMTMuNSwyLjZoLTExLjZ2My41YzAsMCwwLC4xLDAsLjJ2NDYuNWMwLDAsMCwuMSwwLC4ydjMuNWgxMS42VjIuNmgwWiIgZmlsbD0iIzIzMzA2MCI+PC9wYXRoPjxwb2x5Z29uIHBvaW50cz0iMzY5LjYgMjQuNyAzOTcuNSAyLjUgMzgyIDIuNSAzNTIuNiAyNS43IDM1Mi42IDIuNSAzNDEgMi41IDM0MSA1Ni41IDM1Mi42IDU2LjUgMzUyLjYgMzguMSAzNjEuMiAzMS41IDM4Mi44IDU2LjUgMzk3IDU2LjUgMzY5LjYgMjQuNyAzNjkuNiAyNC43IiBmaWxsPSIjMjMzMDYwIj48L3BvbHlnb24+PC9nPjxnPjxwYXRoIGQ9Ik00NTYuNCwzMi44aC0yMi4ydjE2LjZoMjUuOXY3LjVoLTM1LjNWMi45aDM1LjF2Ny42aC0yNS43djE0LjloMjIuMnY3LjRaIiBmaWxsPSIjMjMzMDYwIj48L3BhdGg+PHBhdGggZD0iTTQ4Mi45LDMwbDcuNi0xMy4yaDEwbC0xMi4zLDE5LjgsMTIuNywyMC40aC05LjlsLTgtMTMuNy04LDEzLjdoLTEwbDEyLjctMjAuNC0xMi4yLTE5LjhoOS45bDcuNSwxMy4yWiIgZmlsbD0iIzIzMzA2MCI+PC9wYXRoPjxwYXRoIGQ9Ik01MjUuOSw1Ny43Yy01LjcsMC0xMC4zLTEuOC0xMy45LTUuNC0zLjYtMy42LTUuMy04LjQtNS4zLTE0LjR2LTEuMWMwLTQsLjgtNy42LDIuMy0xMC43LDEuNS0zLjIsMy43LTUuNiw2LjUtNy40LDIuOC0xLjgsNS45LTIuNiw5LjQtMi42LDUuNSwwLDkuNywxLjcsMTIuNyw1LjIsMywzLjUsNC41LDguNCw0LjUsMTQuOHYzLjZoLTI2LjJjLjMsMy4zLDEuNCw1LjksMy4zLDcuOSwxLjksMS45LDQuNCwyLjksNy4zLDIuOXM3LjUtMS43LDEwLjEtNWw0LjksNC42Yy0xLjYsMi40LTMuOCw0LjMtNi40LDUuNi0yLjcsMS4zLTUuNywyLTksMlpNNTI0LjgsMjMuM2MtMi41LDAtNC41LjktNiwyLjYtMS41LDEuNy0yLjUsNC4xLTIuOSw3LjJoMTcuMnYtLjdjLS4yLTMtMS01LjMtMi40LTYuOC0xLjQtMS41LTMuNC0yLjMtNS45LTIuM1oiIGZpbGw9IiMyMzMwNjAiPjwvcGF0aD48cGF0aCBkPSJNNTY3LDUwLjVjMi4zLDAsNC4xLS43LDUuNi0yczIuMy0yLjksMi40LTQuOWg4LjVjMCwyLjUtLjksNC44LTIuMyw3LTEuNSwyLjItMy40LDMuOS01LjksNS4xLTIuNSwxLjMtNS4yLDEuOS04LjEsMS45LTUuNiwwLTEwLjEtMS44LTEzLjQtNS41LTMuMy0zLjYtNC45LTguNy00LjktMTUuMXYtLjljMC02LjEsMS42LTExLDQuOS0xNC43czcuNy01LjUsMTMuNC01LjUsOC43LDEuNCwxMS43LDQuMiw0LjYsNi40LDQuNywxMWgtOC41YzAtMi4zLS45LTQuMi0yLjQtNS43LTEuNS0xLjUtMy4zLTIuMi01LjYtMi4ycy01LjIsMS4xLTYuOCwzLjJjLTEuNiwyLjEtMi40LDUuMy0yLjQsOS42djEuNGMwLDQuNC44LDcuNiwyLjQsOS43LDEuNiwyLjEsMy44LDMuMiw2LjgsMy4yWiIgZmlsbD0iIzIzMzA2MCI+PC9wYXRoPjxwYXRoIGQ9Ik02MTYuMSw1M2MtMi42LDMuMS02LjQsNC43LTExLjMsNC43cy03LjctMS4zLTkuOS0zLjhjLTIuMi0yLjUtMy40LTYuMi0zLjQtMTEuMXYtMjZoOXYyNS45YzAsNS4xLDIuMSw3LjYsNi4zLDcuNnM3LjMtMS42LDguOS00Ljd2LTI4LjhoOXY0MC4yaC04LjVsLS4yLTMuOVoiIGZpbGw9IiMyMzMwNjAiPjwvcGF0aD48cGF0aCBkPSJNNjQ2LjksN3Y5LjhoNy4xdjYuN2gtNy4xdjIyLjRjMCwxLjUuMywyLjYuOSwzLjMuNi43LDEuNywxLDMuMiwxczIuMS0uMSwzLjItLjR2N2MtMi4xLjYtNCwuOS01LjkuOS02LjksMC0xMC40LTMuOC0xMC40LTExLjV2LTIyLjdoLTYuNnYtNi43aDYuNlY3aDlaIiBmaWxsPSIjMjMzMDYwIj48L3BhdGg+PHBhdGggZD0iTTY2Mi40LDYuNGMwLTEuNC40LTIuNSwxLjMtMy41LjktLjksMi4xLTEuNCwzLjgtMS40czIuOS41LDMuOCwxLjRjLjkuOSwxLjMsMi4xLDEuMywzLjVzLS40LDIuNS0xLjMsMy40Yy0uOS45LTIuMiwxLjQtMy44LDEuNHMtMi45LS41LTMuOC0xLjRjLS45LS45LTEuMy0yLTEuMy0zLjRaTTY3MS45LDU2LjloLTlWMTYuOGg5djQwLjJaIiBmaWxsPSIjMjMzMDYwIj48L3BhdGg+PHBhdGggZD0iTTY5Ny40LDQ1LjVsOC41LTI4LjdoOS4zbC0xMy45LDQwLjJoLTcuOGwtMTQtNDAuMmg5LjRsOC42LDI4LjdaIiBmaWxsPSIjMjMzMDYwIj48L3BhdGg+PHBhdGggZD0iTTc0MC4xLDU3LjdjLTUuNywwLTEwLjMtMS44LTEzLjktNS40LTMuNi0zLjYtNS4zLTguNC01LjMtMTQuNHYtMS4xYzAtNCwuOC03LjYsMi4zLTEwLjcsMS41LTMuMiwzLjctNS42LDYuNS03LjQsMi44LTEuOCw1LjktMi42LDkuNC0yLjYsNS41LDAsOS43LDEuNywxMi43LDUuMiwzLDMuNSw0LjUsOC40LDQuNSwxNC44djMuNmgtMjYuMmMuMywzLjMsMS40LDUuOSwzLjMsNy45LDEuOSwxLjksNC40LDIuOSw3LjMsMi45czcuNS0xLjcsMTAuMS01bDQuOSw0LjZjLTEuNiwyLjQtMy44LDQuMy02LjQsNS42LTIuNywxLjMtNS43LDItOSwyWk03MzksMjMuM2MtMi41LDAtNC41LjktNiwyLjYtMS41LDEuNy0yLjUsNC4xLTIuOSw3LjJoMTcuMnYtLjdjLS4yLTMtMS01LjMtMi40LTYuOC0xLjQtMS41LTMuNC0yLjMtNS45LTIuM1oiIGZpbGw9IiMyMzMwNjAiPjwvcGF0aD48L2c+PC9zdmc+" alt="PAWLIK Executive">
+      <span>Looking beyond the obvious</span>
+    </div>
+    <nav class="nav" id="nav">
+      <div class="nav-group">Steuerung</div>
+      <a href="#cockpit" data-v="cockpit"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>Cockpit</a>
+      <a href="#okr" data-v="okr"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5"/></svg>OKRs<span class="tag">H2</span></a>
+      <a href="#kpi" data-v="kpi"><svg viewBox="0 0 24 24"><path d="M3 17l5-5 4 3 8-8"/><path d="M15 7h5v5"/></svg>KPI Health<span class="tag" id="kpiTag"></span></a>
+      <div class="nav-group">Umsetzung</div>
+      <a href="#gtd" data-v="gtd"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/><path d="M17 16l2 2 3-4"/></svg>GTD Aufgaben<span class="tag" id="gtdTag"></span></a>
+      <a href="#programme" data-v="programme"><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Programme</a>
+      <div class="nav-group">Analyse</div>
+      <a href="#portfolio" data-v="portfolio"><svg viewBox="0 0 24 24"><path d="M12 3v18M3 12h18"/><circle cx="7" cy="7" r="2"/><circle cx="17" cy="16" r="3"/></svg>BCG Portfolio</a>
+      <a href="#baum" data-v="baum"><svg viewBox="0 0 24 24"><rect x="2" y="10" width="6" height="4" rx="1"/><rect x="16" y="3" width="6" height="4" rx="1"/><rect x="16" y="10" width="6" height="4" rx="1"/><rect x="16" y="17" width="6" height="4" rx="1"/><path d="M8 12h4M12 5v14M12 5h4M12 12h4M12 19h4"/></svg>Issue Trees</a>
+    </nav>
+    <div class="rail-foot">Mockup mit fiktiven Beispieldaten,<br>keine echten Unternehmenszahlen.<br>Stand: 16.11.2026, KW 47</div>
+  </aside>
+  <main class="main" id="main"></main>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+/* ===================== Beispieldaten ===================== */
+const TODAY = new Date(2026,10,16);
+const CYCLE = {name:"H2 2026", start:new Date(2026,6,1), end:new Date(2026,11,31)};
+const SOLL = Math.round((TODAY-CYCLE.start)/(CYCLE.end-CYCLE.start)*100);
+
+const OKRS = [
+  {id:"O1", obj:"Führende Adresse für Board- und CEO-Mandate im DACH-Mittelstand", owner:"Dr. Johanna Brandt", krs:[
+    {t:"Neu gewonnene Board-Mandate (Aufsichtsrat/Beirat)", s:8, z:18, c:13, u:"", conf:7},
+    {t:"Anteil Wiederbeauftragungen am Auftragseingang", s:42, z:55, c:48, u:" %", conf:5},
+    {t:"Thought-Leadership-Studien veröffentlicht (u. a. Board Diversity DACH)", s:0, z:3, c:2, u:"", conf:9}]},
+  {id:"O2", obj:"Profitabilität strukturell auf Zielniveau heben", owner:"Markus Engel", krs:[
+    {t:"EBIT-Marge (rollierend 12 Monate)", s:14.0, z:19.0, c:16.2, u:" %", conf:5, link:"baum"},
+    {t:"Personalkostenquote am Umsatz", s:63, z:58, c:61, u:" %", conf:6},
+    {t:"Run-Rate-Einsparungen Programm „Fit for 2027“", s:0, z:1.8, c:0.72, u:" Mio €", conf:6, link:"programme"}]},
+  {id:"O3", obj:"Delivery-Exzellenz wird zum Differenzierungsmerkmal", owner:"Lena Hoffmann", krs:[
+    {t:"Time-to-Shortlist (Median, Wochen)", s:8.5, z:6.0, c:7.1, u:" Wo", conf:4, link:"programme"},
+    {t:"Fill-Rate abgeschlossener Mandate", s:78, z:88, c:84, u:" %", conf:6},
+    {t:"Klienten-NPS nach Placement", s:46, z:60, c:54, u:"", conf:6}]},
+  {id:"O4", obj:"Research-Plattform digitalisieren und skalieren", owner:"Dr. Katrin Wolff", krs:[
+    {t:"Mandate mit AI-gestütztem Longlisting", s:10, z:100, c:65, u:" %", conf:7},
+    {t:"Kandidatenprofile jünger als 12 Monate", s:58, z:80, c:71, u:" %", conf:8}]}
+];
+
+const MONTHS = ["Dez","Jan","Feb","Mär","Apr","Mai","Jun","Jul","Aug","Sep","Okt","Nov"];
+const KPIS = [
+  {cat:"Wachstum", n:"Umsatz YTD", v:"38,4", u:"Mio €", tgt:"Plan 40,1", st:"warn", dir:1, tr:[2.9,3.0,3.1,3.3,3.4,3.2,3.6,3.5,3.4,3.8,3.9,3.7]},
+  {cat:"Wachstum", n:"Neue Mandate (rollierend 3 M.)", v:"41", u:"", tgt:"Ziel ≥ 45", st:"warn", dir:1, tr:[44,46,45,47,43,44,42,45,43,42,40,41]},
+  {cat:"Wachstum", n:"Pipeline gewichtet", v:"22,6", u:"Mio €", tgt:"Ziel ≥ 20,0", st:"good", dir:1, tr:[17,18,18.5,19,19.4,20.1,19.8,20.6,21.2,21.9,22.3,22.6]},
+  {cat:"Wachstum", n:"Win-Rate Pitches", v:"38", u:"%", tgt:"Ziel ≥ 35 %", st:"good", dir:1, tr:[31,33,32,34,35,36,34,37,36,38,39,38]},
+  {cat:"Delivery", n:"Fill-Rate", v:"84", u:"%", tgt:"Ziel ≥ 88 %", st:"warn", dir:1, tr:[79,80,80,81,82,81,83,82,83,84,83,84]},
+  {cat:"Delivery", n:"Time-to-Shortlist", v:"7,1", u:"Wo", tgt:"Ziel ≤ 6,0", st:"bad", dir:-1, tr:[8.4,8.3,8.1,8.2,7.9,7.8,7.6,7.5,7.4,7.3,7.2,7.1]},
+  {cat:"Delivery", n:"Time-to-Placement", v:"16,4", u:"Wo", tgt:"Ziel ≤ 15,0", st:"warn", dir:-1, tr:[17.8,17.5,17.6,17.2,17.0,16.9,17.1,16.8,16.7,16.6,16.5,16.4]},
+  {cat:"Delivery", n:"Placement-Retention 12 M.", v:"90", u:"%", tgt:"Ziel ≥ 92 %", st:"warn", dir:1, tr:[92,92,91,91,90,91,90,89,90,90,90,90]},
+  {cat:"Finanzen", n:"EBIT-Marge", v:"16,2", u:"%", tgt:"Ziel 19,0 %", st:"warn", dir:1, tr:[14.0,14.3,14.6,14.4,15.0,15.2,15.4,15.6,15.8,16.0,16.1,16.2]},
+  {cat:"Finanzen", n:"DSO (Forderungslaufzeit)", v:"52", u:"Tage", tgt:"Ziel ≤ 45", st:"bad", dir:-1, tr:[44,45,46,47,47,48,49,50,51,51,52,52]},
+  {cat:"Finanzen", n:"Ø Honorar pro Mandat", v:"118", u:"T€", tgt:"Ziel ≥ 115", st:"good", dir:1, tr:[108,110,111,112,113,114,115,116,116,117,118,118]},
+  {cat:"Finanzen", n:"Umsatz pro Consultant", v:"412", u:"T€", tgt:"Ziel ≥ 400", st:"good", dir:1, tr:[380,385,388,392,395,398,401,404,406,409,410,412]},
+  {cat:"People", n:"Auslastung Consultants", v:"78", u:"%", tgt:"Korridor 75–85 %", st:"good", dir:0, tr:[74,76,77,79,81,80,77,75,78,80,79,78]},
+  {cat:"People", n:"Fluktuation (12 M.)", v:"13,5", u:"%", tgt:"Ziel ≤ 10 %", st:"bad", dir:-1, tr:[9.5,9.8,10.2,10.6,11.0,11.4,11.9,12.3,12.8,13.0,13.3,13.5]},
+  {cat:"People", n:"eNPS", v:"22", u:"", tgt:"Ziel ≥ 25", st:"warn", dir:1, tr:[28,27,27,26,25,24,24,23,23,22,22,22]},
+  {cat:"Qualität", n:"Klienten-NPS", v:"54", u:"", tgt:"Ziel ≥ 60", st:"warn", dir:1, tr:[46,47,48,48,49,50,51,51,52,53,54,54]},
+  {cat:"Qualität", n:"Kandidaten-NPS", v:"61", u:"", tgt:"Ziel ≥ 55", st:"good", dir:1, tr:[52,53,55,55,56,57,58,58,59,60,61,61]},
+  {cat:"Qualität", n:"Off-Limits-Verstöße", v:"0", u:"", tgt:"Ziel 0", st:"good", dir:-1, tr:[0,0,1,0,0,0,0,0,0,0,0,0]}
+];
+
+const GTD = {
+  inbox:[
+    {id:1, t:"Rückruf Nordhafen Versicherung: Nachfolge Vorsitz Prüfungsausschuss im Aufsichtsrat", src:"Telefonnotiz · heute 08:40"},
+    {id:2, t:"Kandidat Dr. M. Vogt signalisiert Wechselbereitschaft (CFO-Profil, Industrie)", src:"LinkedIn · gestern"},
+    {id:3, t:"Datenbank-Anbieter: Angebot Lizenzverlängerung 2027 liegt vor", src:"E-Mail · 13.11."},
+    {id:4, t:"Partnermeeting: Off-Limits-Liste Brightline Capital aktualisieren", src:"Meeting-Notiz · 12.11."},
+    {id:5, t:"Idee: Webinar „CEO-Nachfolge im Familienunternehmen“ im Q1", src:"Eigene Notiz"}
+  ],
+  next:[
+    {id:"a1", ctx:"@Telefon", t:"Referenzgespräch zu Kandidatin S. Albers (CFO-Mandat Kessler Maschinenbau) führen", p:"Mandat CFO Kessler", time:"30 min", en:"mittel", due:"heute"},
+    {id:"a2", ctx:"@Telefon", t:"Valera Pharma: Termin Shortlist-Präsentation mit HR-Vorständin fixieren", p:"Mandat CMO Valera Pharma", time:"10 min", en:"niedrig", due:"heute"},
+    {id:"a3", ctx:"@Computer", t:"Shortlist-Report Valera Pharma (5 Kandidaten) finalisieren", p:"Mandat CMO Valera Pharma", time:"90 min", en:"hoch", due:"18.11."},
+    {id:"a4", ctx:"@Computer", t:"Longlist-Kriterien im AI-Tool für COO-Suche Solvik Energie anlegen", p:"AI-Longlisting Welle 3", time:"45 min", en:"mittel"},
+    {id:"a5", ctx:"@Büro", t:"Stage-Gate-Template mit Research-Leads abstimmen", p:"PIP Stage-Gate-Prozess", time:"60 min", en:"mittel", due:"20.11."},
+    {id:"a6", ctx:"@Klient", t:"Briefing Rheinwerk Industrie: Anforderungsprofil Vorstand Digital validieren", p:"Mandat Vorstand Digital Rheinwerk", time:"2 h", en:"hoch", due:"19.11."},
+    {id:"a7", ctx:"@Unterwegs", t:"Interview-Notizen Kandidat Hamburg ins CRM übertragen", p:"Mandat Vorstand Digital Rheinwerk", time:"20 min", en:"niedrig"},
+    {id:"a8", ctx:"@Agenda M. Engel", t:"Kündigungsfrist Mietvertrag Düsseldorf (2. OG) klären", p:"WS2 Standortkonsolidierung", time:"5 min", en:"niedrig"}
+  ],
+  projects:[
+    {t:"Mandat CMO Valera Pharma", outcome:"Shortlist präsentiert und Finalisten bestätigt", na:"Shortlist-Report finalisieren", due:"28.11.", link:"O3", st:"good"},
+    {t:"Mandat Vorstand Digital Rheinwerk", outcome:"Profil abgenommen, Longlist mit 60 Namen", na:"Anforderungsprofil validieren", due:"05.12.", link:"O1", st:"warn"},
+    {t:"Mandat Aufsichtsrat Nordhafen Versicherung", outcome:"Mandatsvertrag unterschrieben", na:"Rückruf aus Inbox klären", due:"30.11.", link:"O1", st:"neutral"},
+    {t:"WS2 Standortkonsolidierung Düsseldorf", outcome:"Fläche 2. OG zum 30.06.2027 zurückgegeben", na:"Kündigungsfrist klären (Agenda M. Engel)", due:"15.12.", link:"WS2", st:"warn"},
+    {t:"AI-Longlisting Welle 3", outcome:"Alle Practices Healthcare & Tech nutzen das Tool", na:"Kriterien Solvik anlegen", due:"20.12.", link:"O4", st:"good"},
+    {t:"PIP Stage-Gate-Prozess", outcome:"Neuer Suchprozess in allen Mandaten ab 01/2027", na:"Template mit Research abstimmen", due:"20.12.", link:"PIP", st:"good"},
+    {t:"Studie „Board Diversity DACH 2027“", outcome:"Studie veröffentlicht, 3 Medienplatzierungen", na:"Keine nächste Aktion definiert", due:"31.01.", link:"O1", st:"bad"}
+  ],
+  waiting:[
+    {t:"Gehaltsband Vorstand Digital", who:"Rheinwerk, HR-Leitung", since:"06.11."},
+    {t:"Signierter Mandatsvertrag Solvik Energie", who:"Solvik, Rechtsabteilung", since:"10.11."},
+    {t:"Benchmark Honorarsätze (Projekt Preis-Hypothese)", who:"Research-Team, T. Becker", since:"11.11."},
+    {t:"Angebot Nearshore-Hub Lissabon: Mietvertrag", who:"Makler Lissabon", since:"03.11."}
+  ],
+  someday:[
+    "Practice Group Family Office aufbauen",
+    "Alumni-Netzwerk platzierter Kandidaten formalisieren",
+    "Büro in Wien eröffnen (Marktanalyse)",
+    "Podcast-Reihe mit Aufsichtsratsvorsitzenden"
+  ],
+  review:[
+    "Physische und digitale Inboxen auf null", "Notizen aus Kandidateninterviews erfasst", "Kalender der letzten 2 Wochen gesichtet",
+    "Kalender der nächsten 4 Wochen gesichtet", "Warten-auf-Liste nachgefasst", "Jedes Projekt hat eine nächste Aktion",
+    "Mandats-Pipeline mit KPI-Cockpit abgeglichen", "OKR-Confidence aktualisiert", "Irgendwann/Vielleicht durchgesehen"
+  ]
+};
+
+const BCG = {
+  service:{title:"Service-Portfolio", sub:"Bubble = Umsatz 2026e", growthMid:6, items:[
+    {n:"Executive & Expert Search", r:21.5, rs:1.6, g:4, strat:"Melken und verteidigen: Honorarniveau halten, Cash in Assessment, Leadership Development und Digital Research reinvestieren."},
+    {n:"Management Assessment", r:7.2, rs:1.3, g:9, strat:"Investieren: zwei zusätzliche Berater, Assessment als festen Baustein in Search-Mandate integrieren (OKR O1)."},
+    {n:"Leadership Development", r:4.1, rs:0.45, g:9.5, strat:"Selektiv ausbauen: als Folgegeschäft nach Placements anbieten (Issue Tree: Volumen)."},
+    {n:"Beyond.Talent", r:2.6, rs:0.75, g:13.5, strat:"Pilotieren mit 3 Bestandskunden; Go/No-Go im Q2 2027."},
+    {n:"Interim Management", r:3.0, rs:0.3, g:2, strat:"Neu ausrichten oder mit Partnerfirma bündeln (WS5, Entscheidung Jan 2027)."}
+  ]},
+  markets:{title:"Klientenmärkte", sub:"Bubble = Umsatz mit Branche 2026e", growthMid:6, items:[
+    {n:"Industrials & Automotive", r:11.2, rs:1.8, g:1, strat:"Bestandskunden halten, Transformations-Mandate (Vorstand Digital) gezielt adressieren."},
+    {n:"Healthcare & Life Sciences", r:6.1, rs:1.15, g:8.5, strat:"Ausbauen: zweite Partnerin Healthcare, Fokus CMO/CSO-Rollen."},
+    {n:"Private Equity Portfolio", r:6.0, rs:1.5, g:12.5, strat:"Investieren: Rahmenverträge mit 4 Fonds, Off-Limits-Management professionalisieren."},
+    {n:"Financial Services", r:7.4, rs:0.8, g:3, strat:"Fill-Rate-Problem lösen (Issue Tree 2), sonst Kapazität umschichten."},
+    {n:"Technology & Software", r:5.3, rs:0.4, g:13, strat:"Wette prüfen: Principal Tech aufbauen, AI-Longlisting zuerst hier."},
+    {n:"Energy & Infrastructure", r:2.4, rs:0.35, g:9, strat:"Opportunistisch: über Solvik-Mandat Referenz schaffen, kein eigenes Team."}
+  ]}
+};
+
+const TREES = {
+  ebit:{q:"Wie steigern wir die EBIT-Marge von 16,2 % auf 19,0 % bis Ende 2027?", type:"Lösungsbaum (Hypothesen-getrieben)", gap:"≈ 3,4 Mio € EBIT-Hebel benötigt",
+    root:{t:"EBIT-Marge 16,2 % → 19,0 %", m:"Lücke 2,8 Pp.", c:[
+      {t:"Umsatz profitabel steigern", m:"+1,6 Mio €", c:[
+        {t:"Preis", m:"+0,7 Mio €", c:[
+          {t:"Honorarsatz C-Suite von 33 % auf 35 % anheben", m:"+0,5 Mio €", st:"ok", h:"Klienten akzeptieren 35 % bei garantierter Shortlist ≤ 6 Wochen.", a:"Benchmark von 6 Wettbewerbern; 11 Klienteninterviews.", ws:"Pricing Task Force", o:"Dr. Johanna Brandt"},
+          {t:"Fixhonorar statt Erfolgshonorar bei Assessments", m:"+0,2 Mio €", st:"test", h:"Fixhonorar reduziert Abbruchrisiko und erhöht Marge je Assessment.", a:"Auswertung 42 Assessments 2025/26 läuft.", ws:"Pricing Task Force", o:"Lena Hoffmann"}]},
+        {t:"Volumen", m:"+0,5 Mio €", c:[
+          {t:"Fill-Rate von 84 % auf 88 % heben", m:"+0,6 Mio €", st:"test", h:"Abgebrochene Mandate kosten Kapazität ohne Honorar; Hauptursache liegt in FS.", a:"Siehe Diagnosebaum Fill-Rate FS.", ws:"PIP Delivery Excellence", o:"Lena Hoffmann", go:"fill"},
+          {t:"Management Assessment als Cross-Sell in Search-Mandate", m:"+0,3 Mio €", st:"test", h:"30 % der Search-Klienten kaufen ein Assessment-Modul dazu.", a:"Pilot mit 8 Mandaten Q1 2027.", ws:"Practice Management Assessment", o:"Sophie Lange"}]},
+        {t:"Mix", m:"+0,4 Mio €", c:[
+          {t:"Wachstum in Stars: Management Assessment & Healthcare", m:"+0,4 Mio €", st:"ok", h:"Höhere Honorare und Wiederbeauftragung in Star-Segmenten.", a:"BCG-Matrix, Segment-Deckungsbeiträge 2026.", ws:"OKR O1", o:"Dr. Johanna Brandt", go:"portfolio"}]}]},
+      {t:"Kosten senken", m:"+1,8 Mio € (Fit for 2027)", c:[
+        {t:"Personalkosten", m:"+0,97 Mio €", c:[
+          {t:"Research-Nearshore-Hub Lissabon", m:"+0,62 Mio €", st:"ok", h:"Longlisting und Mapping lassen sich ohne Qualitätsverlust bündeln.", a:"Pilot mit 14 Mandaten: Time-to-Longlist −22 %.", ws:"WS1", o:"Dr. Katrin Wolff", go:"programme"},
+          {t:"Pyramide Partner : Associate von 1 : 2,5 auf 1 : 3,5", m:"+0,35 Mio €", st:"test", h:"Partner verbringen 35 % ihrer Zeit mit delegierbaren Tätigkeiten.", a:"Time-Tracking-Analyse 6 Wochen läuft.", ws:"HR / Partnerkreis", o:"Markus Engel"}]},
+        {t:"Sachkosten", m:"+0,96 Mio €", c:[
+          {t:"Standortkonsolidierung Düsseldorf", m:"+0,45 Mio €", st:"ok", h:"Belegung 2. OG unter 40 % seit Hybrid-Modell.", a:"Belegungsdaten Q1–Q3 2026.", ws:"WS2", o:"Markus Engel", go:"programme"},
+          {t:"Datenbanken & Lizenzen bündeln", m:"+0,28 Mio €", st:"ok", h:"3 überlappende Kandidatendatenbanken, 1 reicht.", a:"Nutzungsanalyse: 71 % der Abfragen in einem Tool.", ws:"WS3", o:"Lena Hoffmann", go:"programme"},
+          {t:"Reise- & Eventkosten", m:"+0,23 Mio €", st:"test", h:"Erstgespräche per Video ohne Effekt auf Placement-Quote.", a:"Vergleich Placement-Quote nach Gesprächsformat.", ws:"WS4", o:"Markus Engel", go:"programme"}]},
+        {t:"Portfolio", m:"+0,22 Mio €", c:[
+          {t:"Interim Management neu ausrichten oder abgeben", m:"+0,22 Mio €", st:"open", h:"Poor Dog im Mockup: geringer Marktanteil, kaum Wachstum, bindet 2 FTE.", a:"Optionenpapier bis 15.01.2027.", ws:"WS5", o:"Dr. Johanna Brandt", go:"portfolio"}]}]}
+    ]}},
+  fill:{q:"Warum liegt die Fill-Rate in Financial Services bei 71 % (gesamt 84 %)?", type:"Diagnosebaum (Ursachen, MECE)", gap:"9 abgebrochene FS-Mandate in 12 Monaten",
+    root:{t:"Fill-Rate FS 71 % vs. 84 %", m:"9 Abbrüche", c:[
+      {t:"Klientenseite", m:"4 von 9", c:[
+        {t:"Anforderungsprofil ändert sich während der Suche", m:"4 Fälle", st:"ok", h:"Profile werden nach der Longlist neu definiert.", a:"Mandatsakten: 4 von 9 Abbrüchen mit Profiländerung > Woche 5.", ws:"PIP: Stage-Gate nach Longlist", o:"Tobias Reiter"},
+        {t:"Klient besetzt intern", m:"2 Fälle", st:"test", h:"Interne Kandidaten werden zu spät offengelegt.", a:"Briefing-Checkliste um Frage nach internen Kandidaten ergänzen.", ws:"PIP Delivery Excellence", o:"Tobias Reiter"}]},
+      {t:"Kandidatenmarkt", m:"3 von 9", c:[
+        {t:"Off-Limits durch Bestandskunden", m:"−35 % Zielunternehmen", st:"ok", h:"Rahmenverträge mit 2 Banken sperren große Teile des Pools.", a:"Off-Limits-Mapping je Mandat.", ws:"Off-Limits-Policy", o:"Lena Hoffmann"},
+        {t:"Vergütung unter Marktniveau", m:"offen", st:"test", h:"Klienten-Gehaltsbänder 10–15 % unter Benchmark.", a:"Vergütungsbenchmark angefragt.", ws:"Research", o:"Dr. Katrin Wolff"},
+        {t:"Fit-&-Proper-Anforderungen verlängern Prozess", m:"keine Korrelation", st:"no", h:"Regulatorische Prüfung verursacht Abbrüche.", a:"Verworfen: Dauer ohne Zusammenhang mit Abbrüchen.", ws:"–", o:"Tobias Reiter"}]},
+      {t:"Interner Prozess", m:"2 von 9", c:[
+        {t:"Keine Kalibrierung nach der Longlist", m:"6 von 9 ohne Gate", st:"ok", h:"Fehlende Abstimmung führt zu falscher Shortlist.", a:"Prozessaudit 2026.", ws:"PIP: Stage-Gate", o:"Lena Hoffmann", go:"programme"},
+        {t:"Partner-Kapazität FS ausgelastet (96 %)", m:"96 %", st:"ok", h:"Ein Partner führt 11 parallele Mandate.", a:"Auslastungsdaten aus Zeiterfassung.", ws:"Kapazitätsplanung", o:"Markus Engel"}]}
+    ]}}
+};
+
+const PROGRAMS = [
+  {id:"fit", name:"Fit for 2027", kind:"Kostensenkungsprogramm", sponsor:"Markus Engel (CFO)", goal:"1,8 Mio € Run-Rate-Einsparung bis 31.12.2027", okr:"O2", unit:"T€",
+   ws:[
+    {id:"WS1", n:"Research-Nearshore-Hub Lissabon", o:"Dr. Katrin Wolff", z:620, i:680, r:240, st:"good", next:"Mietvertrag unterschreiben (wartet auf Makler)"},
+    {id:"WS2", n:"Standortkonsolidierung Düsseldorf", o:"Markus Engel", z:450, i:410, r:120, st:"warn", next:"Kündigungsfrist 2. OG klären"},
+    {id:"WS3", n:"Datenbanken & Lizenzen", o:"Lena Hoffmann", z:280, i:310, r:260, st:"good", next:"Angebot Verlängerung 2027 verhandeln"},
+    {id:"WS4", n:"Reise- & Eventkosten", o:"Markus Engel", z:230, i:190, r:95, st:"warn", next:"Reiserichtlinie v2 an Partnerkreis"},
+    {id:"WS5", n:"Interim Management neu ausrichten", o:"Dr. Johanna Brandt", z:220, i:120, r:0, st:"bad", next:"Optionenpapier bis 15.01.2027"}],
+   miles:[{d:"Jul 2026",t:"Issue Tree & Baseline",s:"done"},{d:"Sep 2026",t:"Workstreams gestartet",s:"done"},{d:"Nov 2026",t:"Quick Wins realisiert",s:"now"},{d:"Mär 2027",t:"Hub Lissabon live"},{d:"Jun 2027",t:"Fläche Düsseldorf zurück"},{d:"Dez 2027",t:"Run-Rate 1,8 Mio €"}]},
+  {id:"pip", name:"Delivery Excellence", kind:"Performance Improvement Programm", sponsor:"Lena Hoffmann (COO)", goal:"Time-to-Shortlist ≤ 6 Wochen, Fill-Rate ≥ 88 %", okr:"O3",
+   metrics:[
+    {id:"PIP-1", n:"Stage-Gate-Suchprozess (Kalibrierung nach Longlist)", o:"Lena Hoffmann", kpi:"Mandate mit Gate", b:"12 %", z:"100 %", c:"38 %", st:"good"},
+    {id:"PIP-2", n:"Fill-Rate Financial Services", o:"Tobias Reiter", kpi:"Fill-Rate FS", b:"71 %", z:"85 %", c:"74 %", st:"warn"},
+    {id:"PIP-3", n:"AI-Longlisting Rollout", o:"Dr. Katrin Wolff", kpi:"Time-to-Longlist", b:"3,1 Wo", z:"1,5 Wo", c:"2,2 Wo", st:"good"},
+    {id:"PIP-4", n:"Candidate Experience", o:"Sophie Lange", kpi:"Rückmeldung ≤ 48 h", b:"55 %", z:"90 %", c:"63 %", st:"warn"},
+    {id:"PIP-5", n:"Partner-Coaching Mandatsführung", o:"Dr. Johanna Brandt", kpi:"Mandate > 9 je Partner", b:"5", z:"0", c:"4", st:"bad"}]}
+];
+
+/* ===================== Helfer ===================== */
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const fmt = (n, d=0) => n.toLocaleString("de-DE",{minimumFractionDigits:d, maximumFractionDigits:d});
+const stLabel = {good:"Im Plan", warn:"Beobachten", bad:"Kritisch", neutral:"Offen"};
+const pill = (st, txt) => `<span class="pill p-${st}">${esc(txt || stLabel[st])}</span>`;
+function toast(msg){ const t=$("#toast"); t.textContent=msg; t.classList.add("show"); clearTimeout(t._h); t._h=setTimeout(()=>t.classList.remove("show"),2200); }
+
+function krProg(k){ return Math.max(0, Math.min(1, (k.c-k.s)/(k.z-k.s))); }
+function objProg(o){ return o.krs.reduce((a,k)=>a+krProg(k),0)/o.krs.length; }
+function krState(p){ const soll=SOLL/100; return p >= soll-0.05 ? "good" : p >= soll-0.2 ? "warn" : "bad"; }
+function krFmt(k,v){ const d = (String(k.z).includes(".")||String(k.s).includes(".")) ? 1 : 0; return fmt(v, k.u.includes("Mio")?2:d) + k.u; }
+
+function ring(p, size=64, st="good"){
+  const r=26, c=2*Math.PI*r, col = {good:"var(--good)",warn:"var(--warn)",bad:"var(--bad)"}[st];
+  return `<div class="okr-ring" style="width:${size}px;height:${size}px"><svg viewBox="0 0 64 64" width="${size}" height="${size}">
+    <circle cx="32" cy="32" r="${r}" fill="none" stroke="var(--surface-2)" stroke-width="7"/>
+    <circle cx="32" cy="32" r="${r}" fill="none" stroke="${col}" stroke-width="7" stroke-linecap="round" stroke-dasharray="${(c*p).toFixed(1)} ${c.toFixed(1)}" transform="rotate(-90 32 32)"/>
+  </svg><b>${Math.round(p*100)}%</b></div>`;
+}
+
+function spark(vals, st){
+  const w=200,h=36,p=3, mn=Math.min(...vals), mx=Math.max(...vals), rg=(mx-mn)||1;
+  const pts = vals.map((v,i)=>[p+i*(w-2*p)/(vals.length-1), h-p-(v-mn)/rg*(h-2*p)]);
+  const line = pts.map((q,i)=>(i?"L":"M")+q[0].toFixed(1)+" "+q[1].toFixed(1)).join(" ");
+  const col = {good:"var(--good)",warn:"var(--warn)",bad:"var(--bad)"}[st];
+  const last = pts[pts.length-1];
+  return `<svg class="spark" viewBox="0 0 ${w} ${h}" preserveAspectRatio="none" aria-hidden="true">
+    <line x1="0" x2="${w}" y1="${h/2}" y2="${h/2}" stroke="var(--line)" stroke-dasharray="2 3" vector-effect="non-scaling-stroke"/>
+    <path d="${line} L${last[0]} ${h} L${p} ${h} Z" fill="${col}" opacity=".12"/>
+    <path d="${line}" fill="none" stroke="${col}" stroke-width="1.8" vector-effect="non-scaling-stroke" stroke-linejoin="round"/>
+    <circle cx="${last[0]}" cy="${last[1]}" r="3" fill="${col}"/>
+  </svg>`;
+}
+
+/* ===================== Views ===================== */
+const STATE = { kpiFilter:"Alle", bcg:"service", bcgSel:null, tree:"ebit", node:null, done:new Set(), inbox:GTD.inbox.slice(), reviewed:new Set(), ctx:"Alle" };
+
+function header(eyebrow, title, sub, method){
+  return `<div class="topbar"><div><div class="eyebrow">${eyebrow}</div><h1>${title}</h1>${sub?`<p class="sub">${sub}</p>`:""}</div>
+  <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">${method?`<span class="method">${method}</span>`:""}<span class="mockflag">Mockup · Beispieldaten</span></div></div>`;
+}
+
+function viewCockpit(){
+  const okrAvg = OKRS.reduce((a,o)=>a+objProg(o),0)/OKRS.length;
+  const red = KPIS.filter(k=>k.st==="bad"), amber = KPIS.filter(k=>k.st==="warn");
+  const fit = PROGRAMS[0], real = fit.ws.reduce((a,w)=>a+w.r,0), ident = fit.ws.reduce((a,w)=>a+w.i,0);
+  const today = GTD.next.filter(a=>a.due==="heute" && !STATE.done.has(a.id));
+  const noNA = GTD.projects.filter(p=>p.st==="bad");
+  return header("Montag, 16. November 2026 · KW 47", "Guten Morgen, Johanna", "Strategie, Gesundheit und Umsetzung bei PAWLIK Executive auf einen Blick.") + `
+  <div class="view">
+    <div class="grid g4">
+      <div class="panel stat"><span class="eyebrow">OKR-Fortschritt ${CYCLE.name}</span><span class="v">${Math.round(okrAvg*100)}<small> %</small></span><span class="d">Soll heute ${SOLL} % · ${OKRS.length} Objectives</span></div>
+      <div class="panel stat"><span class="eyebrow">KPI Health</span><span class="v">${red.length}<small> kritisch</small></span><span class="d">${amber.length} beobachten · ${KPIS.length-red.length-amber.length} im Plan</span></div>
+      <div class="panel stat"><span class="eyebrow">Fit for 2027 realisiert</span><span class="v">${fmt(real/1000,2)}<small> von 1,80 Mio €</small></span><span class="d">identifiziert ${fmt(ident/1000,2)} Mio €</span></div>
+      <div class="panel stat"><span class="eyebrow">GTD heute</span><span class="v">${today.length}<small> Aktionen fällig</small></span><span class="d">${STATE.inbox.length} in der Inbox · ${GTD.waiting.length} warten</span></div>
+    </div>
+    <div class="grid g2">
+      <div class="panel"><div class="panel-h"><h2>Objectives</h2><a class="link-chip" href="#okr">Alle OKRs</a></div>
+        ${OKRS.map(o=>{const p=objProg(o), st=krState(p); return `<div style="display:grid;grid-template-columns:34px 1fr 60px;gap:12px;align-items:center;padding:8px 0;border-top:1px solid var(--line)">
+          <span class="num muted">${o.id}</span><div style="min-width:0"><div style="font-weight:600;font-size:13.5px">${esc(o.obj)}</div>
+          <div class="bar" style="margin-top:7px"><i style="width:${p*100}%;background:var(--${st})"></i><span class="soll" style="left:${SOLL}%"></span></div></div>
+          <span class="num r">${Math.round(p*100)} %</span></div>`}).join("")}
+        <p class="muted" style="font-size:12px;margin-top:8px">Senkrechte Marke = zeitanteiliger Soll-Fortschritt (${SOLL} % des Zyklus vergangen).</p>
+      </div>
+      <div class="panel"><div class="panel-h"><h2>Gesundheit: Handlungsbedarf</h2><a class="link-chip" href="#kpi">KPI Health</a></div>
+        <div class="tbl"><table><thead><tr><th>KPI</th><th class="r">Ist</th><th>Ziel</th><th>Status</th></tr></thead><tbody>
+        ${[...red,...amber].slice(0,7).map(k=>`<tr><td>${esc(k.n)}</td><td class="r num">${k.v} ${k.u}</td><td class="muted">${esc(k.tgt)}</td><td>${pill(k.st)}</td></tr>`).join("")}
+        </tbody></table></div></div>
+    </div>
+    <div class="grid g2">
+      <div class="panel"><div class="panel-h"><h2>Nächste Aktionen heute</h2><a class="link-chip" href="#gtd">GTD</a></div>
+        ${today.map(actionRow).join("") || `<p class="muted">Alles erledigt für heute.</p>`}
+        ${noNA.length?`<div style="margin-top:12px;padding:10px 12px;border-radius:8px;background:var(--bad-soft);color:var(--bad);font-size:12.5px">Projekt ohne nächste Aktion: <b>${esc(noNA[0].t)}</b>. Im Weekly Review klären.</div>`:""}
+      </div>
+      <div class="panel"><div class="panel-h"><h2>Programme</h2><a class="link-chip" href="#programme">Details</a></div>
+        <div class="ws-bars">${fit.ws.map(wsRow).join("")}</div>
+        <div class="legend" style="margin-top:12px"><span><i style="--q:var(--accent)"></i>realisiert</span><span><i style="--q:var(--accent-soft);border:1px solid var(--accent)"></i>identifiziert</span><span><i style="--q:var(--ink);border-radius:1px;width:2px"></i>Ziel</span></div>
+      </div>
+    </div>
+  </div>`;
+}
+
+function viewOKR(){
+  return header("Strategische Ziele", "OKRs "+CYCLE.name, `Zyklus 01.07.–31.12.2026 · heute ${SOLL} % der Laufzeit vergangen. Confidence-Score 1–10 wird im Weekly Review aktualisiert.`, "OKR · Objectives & Key Results") + `
+  <div class="view">${OKRS.map(o=>{const p=objProg(o), st=krState(p); return `
+    <div class="panel"><div class="okr">${ring(p,64,st)}<div style="min-width:0">
+      <div class="panel-h" style="margin-bottom:8px"><div><div class="eyebrow">${o.id} · Owner ${esc(o.owner)}</div><h2 style="margin-top:2px">${esc(o.obj)}</h2></div>${pill(st, st==="good"?"On Track":st==="warn"?"At Risk":"Off Track")}</div>
+      ${o.krs.map((k,i)=>{const kp=krProg(k), ks=krState(kp); return `<div class="kr">
+        <div style="min-width:0"><div class="k-t"><span class="num muted">KR${o.id.slice(1)}.${i+1}</span> ${esc(k.t)} ${k.link?`<a class="link-chip" href="#${k.link}">${k.link==="baum"?"Issue Tree":"Programm"}</a>`:""}</div>
+          <div class="k-v num">Start ${krFmt(k,k.s)} → Ziel ${krFmt(k,k.z)}</div></div>
+        <div><div class="bar"><i style="width:${kp*100}%;background:var(--${ks})"></i><span class="soll" style="left:${SOLL}%"></span></div></div>
+        <div class="num r" style="font-weight:600">${krFmt(k,k.c)}</div>
+        <div title="Confidence ${k.conf}/10" style="display:flex;align-items:center;gap:6px"><div class="conf">${Array.from({length:10},(_,j)=>`<i class="${j<k.conf?"f":""}"></i>`).join("")}</div></div>
+      </div>`}).join("")}
+    </div></div></div>`}).join("")}
+  </div>`;
+}
+
+function viewKPI(){
+  const cats = ["Alle","Kritisch","Beobachten","Im Plan"];
+  const map = {Kritisch:"bad",Beobachten:"warn","Im Plan":"good"};
+  const list = KPIS.filter(k=>STATE.kpiFilter==="Alle" || k.st===map[STATE.kpiFilter]);
+  const groups = [...new Set(list.map(k=>k.cat))];
+  return header("Business Health", "KPI Health Metrics", "Rollierende Kennzahlen der letzten 12 Monate (Dez 2025 – Nov 2026). Grün/Gelb/Rot nach Zielkorridor.", "KPI · Health Metrics") + `
+  <div class="view">
+    <div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:center">
+      <div class="seg" role="tablist">${cats.map(c=>`<button data-kpif="${c}" class="${STATE.kpiFilter===c?"on":""}">${c}${c!=="Alle"?` <span class="num">${KPIS.filter(k=>k.st===map[c]).length}</span>`:""}</button>`).join("")}</div>
+      <span class="muted" style="font-size:12px">KPIs messen den Zustand, OKRs die Veränderung. Rote KPIs werden zu Kandidaten für neue Key Results.</span>
+    </div>
+    ${groups.map(g=>`<div><h3 style="margin-bottom:10px">${g}</h3><div class="grid g4">
+      ${list.filter(k=>k.cat===g).map(k=>`<div class="panel kpi s-${k.st}">
+        <div class="top"><span class="name">${esc(k.n)}</span>${pill(k.st)}</div>
+        <div class="val">${k.v} <small>${k.u}</small></div>
+        ${spark(k.tr,k.st)}
+        <div class="foot"><span>${esc(k.tgt)}</span><span class="num">${MONTHS[0]}–${MONTHS[11]}</span></div>
+      </div>`).join("")}</div></div>`).join("")}
+  </div>`;
+}
+
+function actionRow(a){
+  const d = STATE.done.has(a.id);
+  return `<div class="action ${d?"done":""}"><button class="check ${d?"on":""}" data-done="${a.id}" aria-label="Erledigt: ${esc(a.t)}"></button>
+    <div style="min-width:0"><div class="a-t">${esc(a.t)}</div><div class="a-meta"><span>${esc(a.ctx)}</span><span>Projekt: ${esc(a.p)}</span>${a.due?`<span style="color:${a.due==="heute"?"var(--bad)":"inherit"}">fällig ${a.due}</span>`:""}</div></div>
+    <span class="energy">${a.time}<br>Energie ${a.en}</span></div>`;
+}
+
+function viewGTD(){
+  const ctxs = ["Alle", ...new Set(GTD.next.map(a=>a.ctx))];
+  const acts = GTD.next.filter(a=>STATE.ctx==="Alle"||a.ctx===STATE.ctx);
+  const byCtx = [...new Set(acts.map(a=>a.ctx))];
+  const open = GTD.next.filter(a=>!STATE.done.has(a.id)).length;
+  return header("Persönliches Arbeitssystem", "Getting Things Done", "Erfassen → Klären → Organisieren → Durchsehen → Erledigen. Jedes Mandat ist ein Projekt mit genau einer nächsten Aktion.", "GTD · David Allen") + `
+  <div class="view">
+    <div class="gtd-cols">
+      <div class="panel"><div class="panel-h"><h2>Inbox <span class="num muted" style="font-size:14px">${STATE.inbox.length}</span></h2><span class="muted" style="font-size:12px">Klären: Was ist es? Ist es umsetzbar?</span></div>
+        ${STATE.inbox.length ? STATE.inbox.map(i=>`<div class="inbox-item"><div><div style="font-weight:500">${esc(i.t)}</div><div class="muted" style="font-size:11.5px">${esc(i.src)}</div></div>
+          <div class="clarify">
+            <button data-clar="${i.id}" data-to="Nächste Aktion">→ Nächste Aktion</button>
+            <button data-clar="${i.id}" data-to="Projekt">→ Projekt</button>
+            <button data-clar="${i.id}" data-to="2-Minuten: erledigt">2 Min: sofort</button>
+            <button data-clar="${i.id}" data-to="Warten auf">Delegieren</button>
+            <button data-clar="${i.id}" data-to="Irgendwann/Vielleicht">Irgendwann</button>
+            <button data-clar="${i.id}" data-to="Referenz">Referenz</button>
+          </div></div>`).join("") : `<p class="muted" style="padding:20px 0">Inbox Zero. Alle Eingänge sind geklärt.</p>`}
+      </div>
+      <div class="panel"><div class="panel-h"><h2>Nächste Aktionen <span class="num muted" style="font-size:14px">${open} offen</span></h2>
+        <div class="seg">${ctxs.map(c=>`<button data-ctx="${c}" class="${STATE.ctx===c?"on":""}">${c}</button>`).join("")}</div></div>
+        ${byCtx.map(c=>`<div class="ctx-block"><div class="ctx-h">${esc(c)}</div>${acts.filter(a=>a.ctx===c).map(actionRow).join("")}</div>`).join("")}
+      </div>
+    </div>
+    <div class="panel"><div class="panel-h"><h2>Projekte</h2><span class="muted" style="font-size:12px">Gewünschtes Ergebnis + nächste Aktion · verknüpft mit OKR, Workstream oder PIP</span></div>
+      <div class="tbl"><table><thead><tr><th>Projekt</th><th>Gewünschtes Ergebnis</th><th>Nächste Aktion</th><th>Fällig</th><th>Bezug</th><th>Status</th></tr></thead><tbody>
+      ${GTD.projects.map(p=>`<tr><td style="font-weight:600">${esc(p.t)}</td><td class="muted">${esc(p.outcome)}</td><td style="${p.st==="bad"?"color:var(--bad)":""}">${esc(p.na)}</td><td class="num">${p.due}</td>
+        <td><a class="link-chip" href="#${p.link.startsWith("O")?"okr":"programme"}">${p.link}</a></td><td>${pill(p.st, p.st==="bad"?"Keine Aktion":p.st==="neutral"?"Offen":p.st==="warn"?"Verzug":"Läuft")}</td></tr>`).join("")}
+      </tbody></table></div></div>
+    <div class="lists">
+      <div class="panel"><h3 style="margin-bottom:8px">Warten auf</h3>${GTD.waiting.map(w=>`<div class="mini-li">${esc(w.t)}<div class="muted" style="font-size:11.5px">${esc(w.who)} · seit ${w.since}</div></div>`).join("")}</div>
+      <div class="panel"><h3 style="margin-bottom:8px">Irgendwann / Vielleicht</h3>${GTD.someday.map(s=>`<div class="mini-li">${esc(s)}</div>`).join("")}</div>
+      <div class="panel"><h3 style="margin-bottom:8px">Kalender (harte Termine)</h3>
+        <div class="mini-li"><span class="num muted">Mo 11:00</span> Partnermeeting Pipeline</div>
+        <div class="mini-li"><span class="num muted">Di 09:30</span> Valera Pharma, HR-Vorstand</div>
+        <div class="mini-li"><span class="num muted">Mi 14:00</span> Steering Committee Fit for 2027</div>
+        <div class="mini-li"><span class="num muted">Fr 15:00</span> Weekly Review (geblockt)</div></div>
+    </div>
+    <div class="panel"><div class="panel-h"><h2>Weekly Review</h2><span class="num muted">${STATE.reviewed.size} / ${GTD.review.length}</span></div>
+      <div class="bar" style="margin-bottom:12px"><i style="width:${STATE.reviewed.size/GTD.review.length*100}%"></i></div>
+      <div class="review">${GTD.review.map((r,i)=>`<label for="rv${i}"><input type="checkbox" id="rv${i}" data-rev="${i}" ${STATE.reviewed.has(i)?"checked":""}>${esc(r)}</label>`).join("")}</div></div>
+  </div>`;
+}
+
+function bcgSvg(set){
+  const W=640,H=460, L=60,R=20,T=24,B=54, w=W-L-R, h=H-T-B;
+  const gMin=-2,gMax=16;
+  const x = rs => L + (Math.log10(10)-Math.log10(rs))/2*w; // 10x links ... 0,1x rechts
+  const y = g => T + (gMax-g)/(gMax-gMin)*h;
+  const mx = x(1), my = y(set.growthMid);
+  const maxR = Math.max(...set.items.map(i=>i.r));
+  const quad = (it)=> it.rs>=1 ? (it.g>=set.growthMid?"star":"cow") : (it.g>=set.growthMid?"qm":"dog");
+  const qname = {star:"Stars",cow:"Cash Cows",qm:"Question Marks",dog:"Poor Dogs"};
+  let s = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="BCG-Matrix ${set.title}">`;
+  s += `<rect x="${L}" y="${T}" width="${w}" height="${h}" fill="var(--surface)" stroke="var(--line)"/>`;
+  s += `<rect x="${L}" y="${T}" width="${mx-L}" height="${my-T}" fill="var(--accent)" opacity=".05"/>`;
+  s += `<rect x="${mx}" y="${T}" width="${L+w-mx}" height="${my-T}" fill="var(--gold)" opacity=".07"/>`;
+  s += `<rect x="${L}" y="${my}" width="${mx-L}" height="${T+h-my}" fill="var(--good)" opacity=".06"/>`;
+  s += `<rect x="${mx}" y="${my}" width="${L+w-mx}" height="${T+h-my}" fill="var(--bad)" opacity=".05"/>`;
+  [0,4,8,12,16].forEach(g=>{ s+=`<line x1="${L}" x2="${L+w}" y1="${y(g)}" y2="${y(g)}" stroke="var(--line)" stroke-dasharray="2 4"/><text x="${L-8}" y="${y(g)+4}" text-anchor="end" font-size="11">${g} %</text>`; });
+  [10,3,1,0.3,0.1].forEach(r=>{ s+=`<text x="${x(r)}" y="${T+h+18}" text-anchor="middle" font-size="11">${fmt(r, r<1?1:0)}×</text>`; });
+  s += `<line x1="${mx}" x2="${mx}" y1="${T}" y2="${T+h}" stroke="var(--line-strong)" stroke-width="1.5"/>`;
+  s += `<line x1="${L}" x2="${L+w}" y1="${my}" y2="${my}" stroke="var(--line-strong)" stroke-width="1.5"/>`;
+  s += `<text class="quad-label" x="${L+10}" y="${T+20}">★ Stars</text><text class="quad-label" x="${L+w-10}" y="${T+20}" text-anchor="end">? Question Marks</text>`;
+  s += `<text class="quad-label" x="${L+10}" y="${T+h-10}">Cash Cows</text><text class="quad-label" x="${L+w-10}" y="${T+h-10}" text-anchor="end">Poor Dogs</text>`;
+  s += `<text x="${L+w/2}" y="${H-10}" text-anchor="middle" font-size="11.5">Relativer Marktanteil (ggü. stärkstem Wettbewerber, log. Skala)</text>`;
+  s += `<text x="16" y="${T+h/2}" text-anchor="middle" font-size="11.5" transform="rotate(-90 16 ${T+h/2})">Marktwachstum p. a.</text>`;
+  set.items.forEach((it,i)=>{
+    const q=quad(it), rad = 12 + Math.sqrt(it.r/maxR)*30, cx=x(it.rs), cy=y(it.g);
+    const anchor = (cx < mx || cx > L+w-110) ? "end" : "start", lx = anchor==="end" ? cx-rad-6 : cx+rad+6;
+    s += `<g class="bubble q-${q} ${STATE.bcgSel===i?"sel":""}" data-bub="${i}" tabindex="0" role="button" aria-label="${esc(it.n)}">
+      <circle cx="${cx}" cy="${cy}" r="${rad}" fill="var(--q)" fill-opacity=".22" stroke="var(--q)"/>
+      <text x="${cx}" y="${cy+4}" text-anchor="middle" font-size="11" style="font-family:var(--f-mono)">${fmt(it.r,1)}</text>
+      <text x="${lx}" y="${cy+4}" text-anchor="${anchor}">${esc(it.n)}</text></g>`;
+  });
+  return s + `</svg>`;
+}
+
+function viewPortfolio(){
+  const set = BCG[STATE.bcg];
+  const quad = (it)=> it.rs>=1 ? (it.g>=set.growthMid?"star":"cow") : (it.g>=set.growthMid?"qm":"dog");
+  const qn = {star:"Star",cow:"Cash Cow",qm:"Question Mark",dog:"Poor Dog"};
+  const sel = STATE.bcgSel!=null ? set.items[STATE.bcgSel] : null;
+  return header("Portfolio-Steuerung", "BCG-Matrix", "Wo investieren, wo melken, wo restrukturieren? Grundlage für Kostensenkungs- und Wachstumsentscheidungen.", "BCG · Growth-Share-Matrix") + `
+  <div class="view">
+    <div style="display:flex;gap:12px;flex-wrap:wrap;align-items:center;justify-content:space-between">
+      <div class="seg"><button data-bcg="service" class="${STATE.bcg==="service"?"on":""}">Eigenes Service-Portfolio</button><button data-bcg="markets" class="${STATE.bcg==="markets"?"on":""}">Klientenmärkte</button></div>
+      <div class="legend"><span class="q-star"><i></i>Star</span><span class="q-cow"><i></i>Cash Cow</span><span class="q-qm"><i></i>Question Mark</span><span class="q-dog"><i></i>Poor Dog</span></div>
+    </div>
+    <div class="bcg-wrap">
+      <div class="panel bcg"><div class="panel-h"><h2>${set.title}</h2><span class="muted" style="font-size:12px">${set.sub} in Mio € · Wachstumsschwelle ${set.growthMid} %</span></div>${bcgSvg(set)}</div>
+      <div class="panel"><div class="panel-h"><h2>Normstrategien</h2><span class="muted" style="font-size:12px">Bubble anklicken</span></div>
+        ${sel?`<div style="padding:12px;border-radius:8px;background:var(--surface-2);margin-bottom:14px"><div style="display:flex;justify-content:space-between;gap:8px"><b>${esc(sel.n)}</b><span class="qtag q-${quad(sel)}">${qn[quad(sel)]}</span></div>
+          <div class="num muted" style="font-size:12px;margin:4px 0 8px">Umsatz ${fmt(sel.r,1)} Mio € · rel. Anteil ${fmt(sel.rs,2)}× · Wachstum ${fmt(sel.g,sel.g%1?1:0)} %</div><p>${esc(sel.strat)}</p></div>`:""}
+        <div class="tbl"><table><thead><tr><th>Segment</th><th>Quadrant</th><th class="r">Umsatz</th><th class="r">Wachst.</th></tr></thead><tbody>
+        ${set.items.map((it,i)=>`<tr style="cursor:pointer" data-bub="${i}"><td>${esc(it.n)}</td><td><span class="qtag q-${quad(it)}">${qn[quad(it)]}</span></td><td class="r num">${fmt(it.r,1)}</td><td class="r num">${fmt(it.g,it.g%1?1:0)} %</td></tr>`).join("")}
+        <tr><td style="font-weight:600">Gesamt</td><td></td><td class="r num" style="font-weight:600">${fmt(set.items.reduce((a,i)=>a+i.r,0),1)}</td><td></td></tr>
+        </tbody></table></div>
+      </div>
+    </div>
+    <div class="grid g4">
+      <div class="panel q-star"><span class="qtag">Stars</span><p style="margin-top:8px;font-size:13px">Investieren, um Position zu halten. Wachstum finanziert sich noch nicht selbst.</p></div>
+      <div class="panel q-cow"><span class="qtag">Cash Cows</span><p style="margin-top:8px;font-size:13px">Effizienz und Preis sichern. Liefern den Cashflow für Stars und Question Marks.</p></div>
+      <div class="panel q-qm"><span class="qtag">Question Marks</span><p style="margin-top:8px;font-size:13px">Selektiv entscheiden: gezielt ausbauen oder nicht weiter verfolgen.</p></div>
+      <div class="panel q-dog"><span class="qtag">Poor Dogs</span><p style="margin-top:8px;font-size:13px">Restrukturieren oder abgeben. Typische Kandidaten im Kostensenkungsprogramm.</p></div>
+    </div>
+  </div>`;
+}
+
+function findNode(n, path){ if(n._id===path) return n; for(const c of (n.c||[])){ const f=findNode(c,path); if(f) return f; } return null; }
+function idTree(n, id="r", lvl=0){ n._id=id; n._lvl=lvl; (n.c||[]).forEach((c,i)=>idTree(c, id+"-"+i, lvl+1)); }
+function leaves(n){ return n.c ? n.c.flatMap(leaves) : [n]; }
+function branchHtml(n){
+  const leaf = !n.c;
+  const cls = ["node", n._lvl===0?"root":"", n._lvl===1?"lvl1":"", leaf?"leaf st-"+n.st:"", STATE.node===n._id?"sel":""].join(" ");
+  const stTxt = {ok:"bestätigt",test:"in Prüfung",no:"verworfen",open:"offen"};
+  const box = `<button class="${cls}" data-node="${n._id}"><span class="n-t">${esc(n.t)}</span><span class="n-meta"><span class="num">${esc(n.m||"")}</span>${leaf?`<span>${stTxt[n.st]}</span>`:""}</span></button>`;
+  return `<div class="branch">${box}${n.c?`<div class="children">${n.c.map(branchHtml).join("")}</div>`:""}</div>`;
+}
+
+function viewTree(){
+  const T = TREES[STATE.tree]; idTree(T.root);
+  const ls = leaves(T.root);
+  const cnt = s => ls.filter(l=>l.st===s).length;
+  const sel = STATE.node ? findNode(T.root, STATE.node) : null;
+  const stTxt = {ok:"Hypothese bestätigt",test:"In Prüfung",no:"Verworfen",open:"Offen"};
+  const stP = {ok:"good",test:"warn",no:"bad",open:"neutral"};
+  return header("Problemstrukturierung", "Issue Trees", "Schlüsselfrage zerlegen, bis jedes Blatt eine prüfbare Hypothese mit Owner und Workstream ist.", "McKinsey · Issue Tree / MECE") + `
+  <div class="view">
+    <div class="seg"><button data-tree="ebit" class="${STATE.tree==="ebit"?"on":""}">EBIT-Marge 19 % (Lösungsbaum)</button><button data-tree="fill" class="${STATE.tree==="fill"?"on":""}">Fill-Rate FS (Diagnosebaum)</button></div>
+    <div class="panel">
+      <div class="panel-h"><div><div class="eyebrow">${esc(T.type)}</div><h2 style="margin-top:2px">${esc(T.q)}</h2></div><span class="muted num" style="font-size:12px">${esc(T.gap)}</span></div>
+      <div class="mece" style="margin-bottom:12px"><span>Blätter <b>${ls.length}</b></span><span style="color:var(--good)">bestätigt <b>${cnt("ok")}</b></span><span style="color:var(--warn)">in Prüfung <b>${cnt("test")}</b></span><span style="color:var(--bad)">verworfen <b>${cnt("no")}</b></span><span>offen <b>${cnt("open")}</b></span><span>MECE-Check: <b>überschneidungsfrei, vollständig</b> (Review 12.11.)</span></div>
+      <div class="tree-scroll"><div class="tree">${branchHtml(T.root)}</div></div>
+    </div>
+    <div class="grid g2">
+      <div class="panel detail"><div class="panel-h"><h2>${sel?esc(sel.t):"Knoten auswählen"}</h2>${sel&&sel.st?pill(stP[sel.st], stTxt[sel.st]):""}</div>
+        ${sel ? (sel.c ? `<p class="muted">Zwischenebene mit ${sel.c.length} Ästen, Hebel ${esc(sel.m)}. Für Hypothesen ein Blatt auswählen.</p>` : `<dl>
+          <dt>Hypothese</dt><dd>${esc(sel.h)}</dd><dt>Analyse / Evidenz</dt><dd>${esc(sel.a)}</dd><dt>Hebel</dt><dd class="num">${esc(sel.m)}</dd>
+          <dt>Workstream</dt><dd>${esc(sel.ws)} ${sel.go?`<a class="link-chip" href="#${sel.go==="fill"?"baum":sel.go}" ${sel.go==="fill"?'data-tree-go="fill"':""}>öffnen</a>`:""}</dd><dt>Owner</dt><dd>${esc(sel.o)}</dd></dl>
+          <div style="margin-top:14px;display:flex;gap:8px;flex-wrap:wrap"><button class="link-chip" data-mkproj="${esc(sel.t)}">Als GTD-Projekt anlegen</button></div>`) : `<p class="muted">Klicke einen Knoten im Baum an, um Hypothese, Evidenz, Owner und den zugeordneten Workstream zu sehen.</p>`}
+      </div>
+      <div class="panel"><div class="panel-h"><h2>Vom Baum zum Workstream</h2></div>
+        <div class="tbl"><table><thead><tr><th>Blatt</th><th>Workstream</th><th>Owner</th><th class="r">Hebel</th></tr></thead><tbody>
+        ${ls.filter(l=>l.st!=="no").map(l=>`<tr style="cursor:pointer" data-node="${l._id}"><td>${esc(l.t)}</td><td class="muted">${esc(l.ws)}</td><td class="muted">${esc(l.o)}</td><td class="r num">${esc(l.m)}</td></tr>`).join("")}
+        </tbody></table></div></div>
+    </div>
+  </div>`;
+}
+
+function wsRow(w){
+  const max=700;
+  return `<div class="ws-row"><div style="min-width:0"><span class="num muted">${w.id}</span> ${esc(w.n)}</div>
+    <div class="stack" title="Ziel ${w.z} T€, identifiziert ${w.i} T€, realisiert ${w.r} T€"><i class="ident" style="width:${w.i/max*100}%"></i><i class="real" style="width:calc(${w.r/max*100}% - 3px)"></i><span class="target" style="left:${w.z/max*100}%"></span></div>
+    <div class="num r" style="font-size:12px">${w.r} / ${w.z} T€</div></div>`;
+}
+
+function viewProgramme(){
+  const [fit,pip] = PROGRAMS;
+  const sum = k => fit.ws.reduce((a,w)=>a+w[k],0);
+  return header("Transformation", "Programme &amp; Workstreams", "Kostensenkung und Performance Improvement, abgeleitet aus Issue Tree und BCG-Portfolio, verankert in den OKRs.", "Workstream-Steuerung") + `
+  <div class="view">
+    <div class="panel">
+      <div class="panel-h"><div><div class="eyebrow">${fit.kind} · Sponsor ${esc(fit.sponsor)}</div><h2 style="margin-top:2px">${fit.name}</h2><p class="muted" style="margin-top:2px">${fit.goal}</p></div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap"><a class="link-chip" href="#okr">OKR ${fit.okr}</a><a class="link-chip" href="#baum">Issue Tree EBIT</a><a class="link-chip" href="#portfolio">BCG</a></div></div>
+      <div class="grid g3" style="margin-bottom:18px">
+        <div class="stat"><span class="eyebrow">Ziel</span><span class="v">${fmt(sum("z"))}<small> T€</small></span></div>
+        <div class="stat"><span class="eyebrow">Identifiziert</span><span class="v">${fmt(sum("i"))}<small> T€ · ${Math.round(sum("i")/sum("z")*100)} %</small></span></div>
+        <div class="stat"><span class="eyebrow">Realisiert (Run-Rate)</span><span class="v">${fmt(sum("r"))}<small> T€ · ${Math.round(sum("r")/sum("z")*100)} %</small></span></div>
+      </div>
+      <div class="ws-bars">${fit.ws.map(wsRow).join("")}</div>
+      <div class="tbl" style="margin-top:18px"><table><thead><tr><th>WS</th><th>Workstream</th><th>Owner</th><th class="r">Ziel</th><th class="r">Ident.</th><th class="r">Real.</th><th>Nächster Schritt</th><th>Status</th></tr></thead><tbody>
+        ${fit.ws.map(w=>`<tr><td class="num">${w.id}</td><td style="font-weight:600">${esc(w.n)}</td><td class="muted">${esc(w.o)}</td><td class="r num">${w.z}</td><td class="r num">${w.i}</td><td class="r num">${w.r}</td><td>${esc(w.next)}</td><td>${pill(w.st)}</td></tr>`).join("")}
+      </tbody></table></div>
+      <h3 style="margin:20px 0 14px">Meilensteine</h3>
+      <div class="mile">${fit.miles.map(m=>`<div class="${m.s||""}"><b>${m.d}</b>${esc(m.t)}</div>`).join("")}</div>
+    </div>
+    <div class="panel">
+      <div class="panel-h"><div><div class="eyebrow">${pip.kind} · Sponsor ${esc(pip.sponsor)}</div><h2 style="margin-top:2px">${pip.name}</h2><p class="muted" style="margin-top:2px">${pip.goal}</p></div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap"><a class="link-chip" href="#okr">OKR ${pip.okr}</a><a class="link-chip" href="#baum" data-tree-go="fill">Diagnosebaum Fill-Rate</a><a class="link-chip" href="#kpi">KPI Delivery</a></div></div>
+      <div class="tbl"><table><thead><tr><th>ID</th><th>Hebel</th><th>Owner</th><th>Messgröße</th><th class="r">Baseline</th><th class="r">Aktuell</th><th class="r">Ziel</th><th>Status</th></tr></thead><tbody>
+        ${pip.metrics.map(m=>`<tr><td class="num">${m.id}</td><td style="font-weight:600">${esc(m.n)}</td><td class="muted">${esc(m.o)}</td><td class="muted">${esc(m.kpi)}</td><td class="r num">${m.b}</td><td class="r num" style="font-weight:600">${m.c}</td><td class="r num">${m.z}</td><td>${pill(m.st)}</td></tr>`).join("")}
+      </tbody></table></div>
+    </div>
+  </div>`;
+}
+
+/* ===================== Router & Events ===================== */
+const VIEWS = {cockpit:viewCockpit, okr:viewOKR, kpi:viewKPI, gtd:viewGTD, portfolio:viewPortfolio, baum:viewTree, programme:viewProgramme};
+function current(){ const h=location.hash.replace("#",""); return VIEWS[h]?h:"cockpit"; }
+function render(keepScroll){
+  const v=current(), y=window.scrollY;
+  $("#main").innerHTML = VIEWS[v]();
+  document.querySelectorAll("#nav a").forEach(a=>a.classList.toggle("on", a.dataset.v===v));
+  $("#kpiTag").textContent = KPIS.filter(k=>k.st==="bad").length + " rot";
+  $("#gtdTag").textContent = STATE.inbox.length ? STATE.inbox.length+" neu" : "";
+  if(keepScroll) window.scrollTo(0,y);
+}
+window.addEventListener("hashchange", ()=>{ render(false); window.scrollTo(0,0); });
+
+document.addEventListener("click", e=>{
+  const t = e.target.closest("[data-done],[data-clar],[data-ctx],[data-kpif],[data-bcg],[data-bub],[data-tree],[data-node],[data-mkproj],[data-tree-go]");
+  if(!t) return;
+  const d = t.dataset;
+  if(d.treeGo){ STATE.tree=d.treeGo; STATE.node=null; if(current()==="baum"){ e.preventDefault(); render(true);} return; }
+  if(d.done){ STATE.done.has(d.done)?STATE.done.delete(d.done):(STATE.done.add(d.done), toast("Erledigt. Nächste Aktion im Projekt festlegen.")); }
+  else if(d.clar){ const it=STATE.inbox.find(i=>i.id==d.clar); STATE.inbox=STATE.inbox.filter(i=>i.id!=d.clar); toast(`Geklärt: „${it.t.slice(0,40)}…“ → ${d.to}`); }
+  else if(d.ctx){ STATE.ctx=d.ctx; }
+  else if(d.kpif){ STATE.kpiFilter=d.kpif; }
+  else if(d.bcg){ STATE.bcg=d.bcg; STATE.bcgSel=null; }
+  else if(d.bub!=null){ STATE.bcgSel=+d.bub; }
+  else if(d.tree){ STATE.tree=d.tree; STATE.node=null; }
+  else if(d.node){ STATE.node=d.node; }
+  else if(d.mkproj){ toast(`GTD-Projekt angelegt: „${d.mkproj}“. Nächste Aktion fehlt noch.`); return; }
+  render(true);
+});
+document.addEventListener("keydown", e=>{ const b=e.target.closest && e.target.closest("[data-bub]"); if(b && (e.key==="Enter"||e.key===" ")){ e.preventDefault(); STATE.bcgSel=+b.dataset.bub; render(true); }});
+document.addEventListener("change", e=>{ if(e.target.dataset.rev!=null){ const i=+e.target.dataset.rev; e.target.checked?STATE.reviewed.add(i):STATE.reviewed.delete(i); render(true); if(STATE.reviewed.size===GTD.review.length) toast("Weekly Review abgeschlossen. System ist wieder vertrauenswürdig."); }});
+render(false);
+</script>
