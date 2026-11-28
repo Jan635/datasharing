@@ -1,0 +1,26 @@
+MANDAT COCKPIT – SO STARTEST DU ES
+==================================
+
+Voraussetzung: Python 3.9 oder neuer (kostenlos: https://www.python.org/downloads/).
+Weitere Installationen sind nicht nötig.
+
+1. ZIP-Datei entpacken (nicht direkt aus dem ZIP heraus starten).
+
+2. Startdatei doppelklicken:
+   Windows:  start-windows.bat
+   macOS:    start-mac.command
+             Beim ersten Mal: Rechtsklick > Öffnen > Öffnen, weil macOS
+             heruntergeladene Skripte zunächst blockiert.
+   Linux:    start-linux.sh (im Terminal: ./start-linux.sh)
+
+3. Der Browser öffnet sich mit http://127.0.0.1:8000.
+   Falls nicht: diese Adresse von Hand im Browser öffnen.
+
+4. Auf der Seite "Einrichtung" Schritt für Schritt befüllen
+   oder "Beispieldaten generieren" klicken.
+
+Beenden: das schwarze Fenster (Terminal / Eingabeaufforderung) schließen.
+
+Deine Daten liegen in der Datei cockpit.db in diesem Ordner.
+Für eine Sicherung diese Datei kopieren oder in der App "Export (JSON)" nutzen.
+Beim Ersetzen durch eine neuere Version die cockpit.db in den neuen Ordner kopieren.

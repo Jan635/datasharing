@@ -10,6 +10,8 @@ import json
 import mimetypes
 import sqlite3
 import sys
+import threading
+import webbrowser
 from http import HTTPStatus
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -189,6 +191,7 @@ def main(argv=None):
     ap.add_argument("--port", type=int, default=8000)
     ap.add_argument("--sample-data", action="store_true", help="Beispieldaten laden, falls die Datenbank leer ist")
     ap.add_argument("--reset", action="store_true", help="Alle Daten vor dem Start löschen")
+    ap.add_argument("--open", action="store_true", help="Browser nach dem Start automatisch öffnen")
     args = ap.parse_args(argv)
 
     db.init_db(args.db)
@@ -205,8 +208,19 @@ def main(argv=None):
                 print("Datenbank enthält schon Daten, Beispieldaten wurden nicht geladen.")
     conn.close()
 
-    httpd = make_server(args.db, args.host, args.port)
-    print(f"Mandat Cockpit läuft auf http://{args.host}:{args.port}  (Datenbank: {args.db})")
+    url = f"http://{'127.0.0.1' if args.host in ('0.0.0.0', '') else args.host}:{args.port}"
+    try:
+        httpd = make_server(args.db, args.host, args.port)
+    except OSError:
+        print(f"Port {args.port} ist belegt. Läuft das Cockpit schon? Öffne {url} im Browser "
+              f"oder starte mit einem anderen Port, z. B. --port 8001.")
+        if args.open:
+            webbrowser.open(url)
+        sys.exit(1)
+    print(f"Mandat Cockpit läuft auf {url}  (Datenbank: {args.db})")
+    print("Zum Beenden dieses Fenster schließen oder Strg+C drücken.")
+    if args.open:
+        threading.Timer(0.8, webbrowser.open, args=(url,)).start()
     try:
         httpd.serve_forever()
     except KeyboardInterrupt:
